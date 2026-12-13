@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Korrektur-Text-Generator · Gymnasium (Kl. 5–13)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Editorial-Papier Designsystem mit ruhigem Weißraum und 1px-Haarlinien */
+    :root {
+      --bg-paper: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-card-alt: #FCFBF9;
+      --bg-wash: #F3EFE8;
+      --bg-accent-wash: #EAF2EF;
+      --ink-main: #1C1B18;
+      --ink-muted: #5E5B52;
+      --ink-soft: #7E796E;
+      --line: #E5E0D8;
+      --line-strong: #D2CBBF;
+      --accent: #2A5B4C;
+      --accent-hover: #21493D;
+      --accent-line: #B8CFC7;
+      --warn-ink: #9A4A2E;
+      --warn-bg: #FBF1EC;
+      --warn-line: #E6C3B5;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-main);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .page-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    .doc-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .doc-title {
+      font-family: var(--serif);
+      font-size: 23px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--ink-main);
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .doc-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 3px 0 0;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+    }
+
+    .preview-col {
+      position: sticky;
+      top: 18px;
+    }
+
+    @media (max-width: 1080px) {
+      .preview-col {
+        position: static;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s var(--ease);
+    }
+
+    .panel:hover {
+      border-color: var(--line-strong);
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink-main);
+      margin: 0;
+    }
+
+    .panel-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .lbl {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background-color: var(--bg-surface);
+      color: var(--ink-main);
+      font-family: var(--sans);
+      font-size: 13px;
+      padding: 7px 10px;
+      transition: border-color 0.16s var(--ease);
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 62px;
+      line-height: 1.5;
+    }
+
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--line-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-main);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease);
+    }
+
+    .act-btn:hover {
+      background-color: var(--bg-wash);
+      border-color: var(--ink-muted);
+    }
+
+    .act-btn.sm {
+      padding: 4px 9px;
+      font-size: 11.5px;
+      border-radius: 6px;
+    }
+
+    .act-btn.primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .act-btn.primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .act-btn.selected {
+      background-color: var(--bg-accent-wash);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .act-btn.copied {
+      background-color: var(--bg-accent-wash) !important;
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
+    }
+
+    .class-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .class-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background-color: var(--bg-card-alt);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s var(--ease);
+    }
+
+    .class-btn:hover {
+      border-color: var(--line-strong);
+      color: var(--ink-main);
+    }
+
+    .class-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .niveau-note {
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .spice-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      background-color: var(--bg-surface);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.16s var(--ease);
+    }
+
+    .seg-btn.active {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .tone-cat {
+      padding: 9px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .tone-cat:first-child {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .tone-cat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+
+    .tone-cat.is-sharp .tone-cat-label {
+      color: var(--warn-ink);
+    }
+
+    .tone-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tone-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background-color: var(--bg-card-alt);
+      color: var(--ink-main);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.15s var(--ease);
+    }
+
+    .tone-pill:hover {
+      border-color: var(--accent-line);
+      background-color: var(--bg-accent-wash);
+    }
+
+    .tone-pill.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .tone-pill.sharp:hover {
+      border-color: var(--warn-line);
+      background-color: var(--warn-bg);
+    }
+
+    .tone-pill.sharp.active {
+      background-color: var(--warn-ink);
+      border-color: var(--warn-ink);
+      color: #FFFFFF;
+    }
+
+    .mod-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .mod-item:first-child {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .mod-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mod-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-main);
+    }
+
+    .n-step {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background-color: var(--bg-card-alt);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s var(--ease);
+    }
+
+    .n-step:hover {
+      border-color: var(--line-strong);
+      color: var(--ink-main);
+    }
+
+    .n-step.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .crit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background-color: var(--bg-card-alt);
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .st-btn {
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background-color: var(--bg-surface);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s var(--ease);
+    }
+
+    .st-btn.active {
+      background-color: var(--bg-accent-wash);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .st-btn.warn.active {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-ink);
+      color: var(--warn-ink);
+      font-weight: 600;
+    }
+
+    .st-btn.off.active {
+      background-color: var(--bg-wash);
+      border-color: var(--line-strong);
+      color: var(--ink-soft);
+    }
+
+    .sw-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-main);
+    }
+
+    .sw-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .sw-box {
+      position: relative;
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background-color: var(--line-strong);
+      transition: background-color 0.18s var(--ease);
+      flex-shrink: 0;
+    }
+
+    .sw-box::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      transition: transform 0.18s var(--ease);
+    }
+
+    .sw-input:checked + .sw-box {
+      background-color: var(--accent);
+    }
+
+    .sw-input:checked + .sw-box::after {
+      transform: translateX(14px);
+    }
+
+    .letter-sheet {
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px 20px;
+      font-family: var(--serif);
+      font-size: 15px;
+      line-height: 1.72;
+      color: var(--ink-main);
+      white-space: pre-line;
+      transition: opacity 0.18s var(--ease);
+    }
+
+    .letter-sheet.fade-in {
+      animation: softFade 0.2s var(--ease);
+    }
+
+    @keyframes softFade {
+      from { opacity: 0.65; }
+      to { opacity: 1; }
+    }
+
+    .blocks-sheet {
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      line-height: 1.62;
+      color: var(--ink-muted);
+      white-space: pre-line;
+      margin-top: 10px;
+    }
+
+    .bogen-sheet {
+      background-color: #FFFFFF;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 22px 24px;
+    }
+
+    .bogen-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--ink-main);
+    }
+
+    .bogen-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px 16px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      background-color: var(--bg-card-alt);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .bogen-text {
+      font-family: var(--serif);
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: var(--ink-main);
+      white-space: pre-line;
+      margin-bottom: 18px;
+    }
+
+    .bogen-sign {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line-strong);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .bogen-line {
+      min-width: 190px;
+      border-bottom: 1px solid var(--ink-main);
+      padding-bottom: 3px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 13.5px;
+      color: var(--ink-main);
+    }
+
+    .status-note {
+      margin-top: 10px;
+      padding: 7px 11px;
+      border-radius: 7px;
+      background-color: var(--bg-accent-wash);
+      border: 1px solid var(--accent-line);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .status-note.show {
+      display: block;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 16mm 18mm;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+
+      .doc-header,
+      .input-col,
+      .preview-top-bar,
+      .preview-tabs,
+      #bogenControls,
+      .preview-actions,
+      #statusNote,
+      #flowView,
+      #blocksView {
+        display: none !important;
+      }
+
+      .page-wrap,
+      .workspace,
+      .preview-col,
+      .preview-col > .panel {
+        display: block !important;
+        position: static !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        background: #FFFFFF !important;
+      }
+
+      #bogenView {
+        display: block !important;
+      }
+
+      .bogen-sheet {
+        border: none !important;
+        padding: 0 !important;
+      }
+
+      .bogen-meta {
+        background: #FAF8F5 !important;
+        border: 1px solid #D5CFC4 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- Kopfzeile -->
+    <header class="doc-header">
+      <div>
+        <h1 class="doc-title">Korrektur-Text-Generator · Gymnasium (Kl. 5–13)</h1>
+        <p class="doc-sub">LehrplanPLUS Bayern · Ruhige Rückmeldung für Aufsätze &amp; mündliche Leistungen</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="sw-wrap" for="npSwitch">
+          <input type="checkbox" id="npSwitch" class="sw-input" />
+          <span class="sw-box"></span>
+          <span class="tnum">Notenpunkte (10 NP = 2-)</span>
+        </label>
+        <button type="button" id="btnShuffle" class="act-btn sm primary">Neu variieren</button>
+        <button type="button" id="btnReset" class="act-btn sm">Zurücksetzen</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Linke Spalte: Konfiguration -->
+      <div class="input-col min-w-0">
+        <!-- 1. Format & Stufe -->
+        <section class="panel" aria-label="Format und Jahrgangsstufe">
+          <div class="panel-head">
+            <h2 class="panel-title">1. Format &amp; Jahrgangsstufe</h2>
+            <span id="niveauBadge" class="panel-hint tnum"></span>
+          </div>
+
+          <div id="classStrip" class="class-strip" role="tablist" aria-label="Klassenstufe"></div>
+
+          <div class="niveau-note">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="niveauSummary" class="font-medium" style="color: var(--ink-main);"></span>
+              <label class="sw-wrap" for="freeCombineSwitch">
+                <input type="checkbox" id="freeCombineSwitch" class="sw-input" />
+                <span class="sw-box"></span>
+                <span>Freie Kombination</span>
+              </label>
+            </div>
+            <div id="niveauDetail" class="mt-1"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-2.5">
+            <div>
+              <label for="areaSelect" class="lbl">Schreibbereich</label>
+              <select id="areaSelect"></select>
+            </div>
+            <div>
+              <label for="searchInput" class="lbl">Suche</label>
+              <input type="text" id="searchInput" placeholder="Format oder Kriterium …" />
+            </div>
+            <div>
+              <label for="formatSelect" class="lbl">Aufsatzart / Format</label>
+              <select id="formatSelect"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="studentInput" class="lbl">Name / Kürzel (optional)</label>
+              <input type="text" id="studentInput" placeholder="Leer für neutralen Beginn" />
+            </div>
+            <div>
+              <label for="addressSelect" class="lbl">Anrede</label>
+              <select id="addressSelect">
+                <option value="du">Du / dein</option>
+                <option value="du_name">Beginn mit „Name, …“</option>
+                <option value="sie">Sie / Ihr</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t" style="border-color: var(--line);">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs" style="color: var(--ink-muted);">Eigenes Format anlegen</span>
+              <button type="button" id="btnToggleCustom" class="act-btn sm">Eigenes Format</button>
+            </div>
+            <div id="customFormBox" style="display:none;" class="mt-2.5 space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="sm:col-span-2">
+                  <label for="customTitleInput" class="lbl">Bezeichnung</label>
+                  <input type="text" id="customTitleInput" placeholder="z. B. Szenenanalyse mit Schreibauftrag" />
+                </div>
+                <div>
+                  <label for="customLevelSelect" class="lbl">Klasse</label>
+                  <select id="customLevelSelect"></select>
+                </div>
+              </div>
+              <div>
+                <label for="customCriteriaInput" class="lbl">Schwerpunkte / Kriterien (kommagetrennt)</label>
+                <input type="text" id="customCriteriaInput" placeholder="z. B. Einleitung & These, Belege & Deutung, Sprachstil" />
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="btnSaveCustom" class="act-btn sm primary">Speichern</button>
+                <button type="button" id="btnRemoveCustom" class="act-btn sm" style="display:none;">Löschen</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Note & Tonfall -->
+        <section class="panel" aria-label="Note und Tonfall">
+          <div class="panel-head">
+            <h2 class="panel-title">2. Note &amp; Tonfall</h2>
+            <span id="npLine" class="panel-hint tnum"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-2.5">
+            <div>
+              <label for="gradeSelect" class="lbl">Notenstufe (28 Stufen)</label>
+              <select id="gradeSelect"></select>
+            </div>
+            <div>
+              <label for="scaleSelect" class="lbl">Anspruch</label>
+              <select id="scaleSelect">
+                <option value="auto">Nach Jahrgangsstufe (Kl. 5 → 13)</option>
+                <option value="mild">Etwas milder</option>
+                <option value="strict">Etwas strenger</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="spice-row">
+            <div>
+              <span class="text-xs font-medium" style="color: var(--ink-main);">Würz-Stärke:</span>
+              <span id="spiceHint" class="text-xs ml-1" style="color: var(--ink-muted);"></span>
+            </div>
+            <div class="seg-group" role="group" aria-label="Würz-Stärke">
+              <button type="button" class="seg-btn" data-spice="sanft">sanft</button>
+              <button type="button" class="seg-btn" data-spice="spuerbar">spürbar</button>
+              <button type="button" class="seg-btn" data-spice="pointiert">pointiert</button>
+            </div>
+          </div>
+
+          <div id="toneCategories"></div>
+          <div id="activeToneInfo" class="text-xs mt-2 pt-2 border-t" style="border-color: var(--line); color: var(--ink-muted);"></div>
+        </section>
+
+        <!-- Mündliche Leistungen (40-BE-Raster) -->
+        <section id="oralSection" class="panel" style="display:none;" aria-label="40-BE-Raster">
+          <div class="panel-head">
+            <h2 class="panel-title">Mündliche Leistung (40-BE-Raster)</h2>
+            <span id="oralSumLabel" class="panel-hint font-medium tnum" style="color: var(--accent);"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+            <div>
+              <label for="oralTopicInput" class="lbl">Thema / Fragestellung</label>
+              <input type="text" id="oralTopicInput" value="Soll ein soziales Pflichtjahr eingeführt werden?" />
+            </div>
+            <div class="flex flex-col justify-end gap-1.5">
+              <label class="sw-wrap" for="oralBeInTextSwitch">
+                <input type="checkbox" id="oralBeInTextSwitch" class="sw-input" checked />
+                <span class="sw-box"></span>
+                <span>BE-Summe im Text nennen</span>
+              </label>
+              <button type="button" id="btnApplyOral" class="act-btn sm primary">In Note &amp; Bausteine übernehmen</button>
+            </div>
+          </div>
+
+          <div id="oralSliders" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </section>
+
+        <!-- 3. Bausteine a–f & Aufgaben-Schwerpunkte / Erwartungshorizont -->
+        <section class="panel" aria-label="Bausteine a bis f">
+          <div class="panel-head">
+            <h2 class="panel-title">3. Bausteine a)–f)</h2>
+            <div class="flex items-center gap-1">
+              <span class="text-xs mr-1" style="color: var(--ink-muted);">Alle:</span>
+              <button type="button" class="n-step set-all-n" data-n="1">1</button>
+              <button type="button" class="n-step set-all-n" data-n="2">2</button>
+              <button type="button" class="n-step set-all-n" data-n="3">3</button>
+              <button type="button" class="n-step set-all-n" data-n="4">4</button>
+              <button type="button" class="n-step set-all-n" data-n="5">5</button>
+              <button type="button" class="n-step set-all-n" data-n="6">6</button>
+            </div>
+          </div>
+
+          <div id="blocksList"></div>
+        </section>
+
+        <!-- 4. Förderhinweis / Nächste Schritte -->
+        <section class="panel" aria-label="Nächste Schritte">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="panel-title">4. Nächste Schritte (Förderhinweis)</h2>
+              <p class="panel-hint m-0 mt-0.5">1–3 konkrete Ziele vor dem Schlusssatz</p>
+            </div>
+            <label class="sw-wrap" for="stepsSwitch">
+              <input type="checkbox" id="stepsSwitch" class="sw-input" />
+              <span class="sw-box"></span>
+              <span>Zuschalten</span>
+            </label>
+          </div>
+
+          <div id="stepsBox" style="display:none;" class="mt-3 pt-3 border-t" style="border-color: var(--line);">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span id="stepsCountLabel" class="text-xs tnum" style="color: var(--ink-muted);">0 / 3 gewählt</span>
+              <div class="flex gap-1.5">
+                <button type="button" id="btnSuggestGoals" class="act-btn sm">Aus Schwächen vorschlagen</button>
+                <button type="button" id="btnClearGoals" class="act-btn sm">Leeren</button>
+              </div>
+            </div>
+            <div id="goalChips" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+            <div class="flex gap-2">
+              <input type="text" id="newGoalInput" placeholder="Eigenes Ziel ergänzen …" />
+              <button type="button" id="btnAddGoal" class="act-btn sm">+ Ziel</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Rechte Spalte: Live-Vorschau -->
+      <aside class="preview-col" aria-label="Vorschau">
+        <section class="panel">
+          <div class="preview-top-bar flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="panel-title">Vorschau</h2>
+            <span id="previewBadge" class="text-xs font-medium tnum" style="color: var(--accent);"></span>
+          </div>
+
+          <div class="preview-tabs flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap gap-1">
+              <button type="button" id="tabBoth" class="act-btn sm selected">Fließtext &amp; Bausteine</button>
+              <button type="button" id="tabFlow" class="act-btn sm">Fließtext</button>
+              <button type="button" id="tabBlocks" class="act-btn sm">Bausteine</button>
+              <button type="button" id="tabBogen" class="act-btn sm">Korrekturbogen</button>
+            </div>
+            <label class="sw-wrap" for="oralToggleSwitch">
+              <input type="checkbox" id="oralToggleSwitch" class="sw-input" />
+              <span class="sw-box"></span>
+              <span>40-BE</span>
+            </label>
+          </div>
+
+          <div id="flowView">
+            <div class="flex items-center justify-between text-xs mb-1.5" style="color: var(--ink-muted);">
+              <span id="flowCaption" class="font-medium" style="color: var(--ink-main);"></span>
+              <span id="flowStats" class="tnum"></span>
+            </div>
+            <div id="flowOutput" class="letter-sheet"></div>
+          </div>
+
+          <div id="blocksView">
+            <div class="text-xs font-medium mt-3 mb-1" style="color: var(--ink-muted);">Bausteine a) bis f)</div>
+            <div id="blocksOutput" class="blocks-sheet"></div>
+          </div>
+
+          <div id="bogenView" style="display:none;">
+            <div id="bogenControls" class="p-3 rounded-lg mb-3" style="background-color: var(--bg-card-alt); border: 1px solid var(--line);">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2.5">
+                <div>
+                  <label for="bogenNameInput" class="lbl">Name / Kürzel</label>
+                  <input type="text" id="bogenNameInput" placeholder="Name" />
+                </div>
+                <div>
+                  <label for="bogenDateInput" class="lbl">Datum</label>
+                  <input type="date" id="bogenDateInput" />
+                </div>
+                <div>
+                  <label for="bogenSignInput" class="lbl">Lehrkraft</label>
+                  <input type="text" id="bogenSignInput" placeholder="Unterschrift / Kürzel" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="sw-wrap" for="bogenBlocksSwitch">
+                  <input type="checkbox" id="bogenBlocksSwitch" class="sw-input" />
+                  <span class="sw-box"></span>
+                  <span>Bausteine anhängen</span>
+                </label>
+                <button type="button" id="btnPrint" class="act-btn sm primary">Drucken / PDF</button>
+              </div>
+            </div>
+
+            <div class="bogen-sheet">
+              <div class="bogen-head">
+                <div>
+                  <div class="text-xs" style="color: var(--ink-muted);">Gymnasium · Leistungsrückmeldung</div>
+                  <h3 class="doc-title text-lg">Korrekturbogen</h3>
+                </div>
+                <span id="bogenGradeTop" class="text-sm font-medium tnum"></span>
+              </div>
+
+              <div class="bogen-meta">
+                <div><strong>Name:</strong> <span id="bMetaName"></span></div>
+                <div><strong>Klasse:</strong> <span id="bMetaClass" class="tnum"></span></div>
+                <div><strong>Format:</strong> <span id="bMetaFormat"></span></div>
+                <div><strong>Datum:</strong> <span id="bMetaDate" class="tnum"></span></div>
+                <div class="sm:col-span-2"><strong>Bewertung:</strong> <span id="bMetaGrade" class="tnum"></span></div>
+              </div>
+
+              <div id="bBodyText" class="bogen-text"></div>
+
+              <div class="bogen-sign">
+                <div>Datum: <span id="bSignDate" class="tnum"></span></div>
+                <div>
+                  <div class="text-xs mb-1">Lehrkraft</div>
+                  <div id="bSignLine" class="bogen-line">&nbsp;</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-actions flex flex-wrap items-center justify-between gap-2 mt-3.5 pt-3 border-t" style="border-color: var(--line);">
+            <div class="flex gap-1.5">
+              <button type="button" id="btnCopyFlow" class="act-btn sm">Fließtext kopieren</button>
+              <button type="button" id="btnCopyBlocks" class="act-btn sm">Bausteine kopieren</button>
+            </div>
+            <button type="button" id="btnCopyAll" class="act-btn primary">Alles kopieren</button>
+          </div>
+
+          <div id="statusNote" class="status-note" role="status" aria-live="polite"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // -----------------------------------------------------------------------
+      // 1. 28 Notenstufen + Oberstufen-Notenpunkte
+      // -----------------------------------------------------------------------
+      const GRADES = [
+        { code: "1++", label: "1++", name: "Perfekt",                           phrase: "perfekte Leistung",                  np: "15" },
+        { code: "1+",  label: "1+",  name: "Exzellent/Überragend/Herausragend", phrase: "exzellente Leistung",                np: "14", alt: ["exzellente Leistung", "überragende Leistung", "herausragende Leistung"] },
+        { code: "1",   label: "1",   name: "Sehr gut",                          phrase: "sehr gute Leistung",                 np: "14" },
+        { code: "1-",  label: "1-",  name: "noch sehr gut",                     phrase: "noch sehr gute Leistung",            np: "13" },
+        { code: "1--", label: "1--", name: "gerade noch sehr gut",              phrase: "gerade noch sehr gute Leistung",     np: "13" },
+
+        { code: "2++", label: "2++", name: "Besonders gut",                     phrase: "besonders gute Leistung",            np: "12" },
+        { code: "2+",  label: "2+",  name: "Wirklich gut",                      phrase: "wirklich gute Leistung",             np: "11" },
+        { code: "2",   label: "2",   name: "gut",                               phrase: "gute Leistung",                      np: "11" },
+        { code: "2-",  label: "2-",  name: "noch gut",                          phrase: "noch gute Leistung",                 np: "10" },
+        { code: "2--", label: "2--", name: "gerade noch gut",                   phrase: "gerade noch gute Leistung",          np: "10" },
+
+        { code: "3++", label: "3++", name: "äußerst befriedigend",              phrase: "äußerst befriedigende Leistung",     np: "09" },
+        { code: "3+",  label: "3+",  name: "sehr befriedigend",                 phrase: "sehr befriedigende Leistung",        np: "09" },
+        { code: "3",   label: "3",   name: "befriedigend",                      phrase: "befriedigende Leistung",             np: "08" },
+        { code: "3-",  label: "3-",  name: "noch befriedigend",                 phrase: "noch befriedigende Leistung",        np: "07" },
+        { code: "3--", label: "3--", name: "Gerade noch befriedigend",          phrase: "gerade noch befriedigende Leistung", np: "07" },
+
+        { code: "4++", label: "4++", name: "vollkommen ausreichend",            phrase: "vollkommen ausreichende Leistung",   np: "06" },
+        { code: "4+",  label: "4+",  name: "voll ausreichend",                  phrase: "voll ausreichende Leistung",         np: "06" },
+        { code: "4",   label: "4",   name: "ausreichend",                       phrase: "ausreichende Leistung",              np: "05" },
+        { code: "4-",  label: "4-",  name: "noch ausreichend",                  phrase: "noch ausreichende Leistung",         np: "04" },
+        { code: "4--", label: "4--", name: "Gerade noch ausreichend",           phrase: "gerade noch ausreichende Leistung",  np: "04" },
+
+        { code: "5++", label: "5++", name: "knapp nicht ausreichend",           phrase: "knapp nicht ausreichende Leistung",  np: "03" },
+        { code: "5+",  label: "5+",  name: "nicht ganz ausreichend",            phrase: "nicht ganz ausreichende Leistung",   np: "03" },
+        { code: "5",   label: "5",   name: "mangelhaft",                        phrase: "mangelhafte Leistung",               np: "02" },
+        { code: "5-",  label: "5-",  name: "noch mangelhaft",                   phrase: "noch mangelhafte Leistung",          np: "01" },
+        { code: "5--", label: "5--", name: "Gerade noch mangelhaft",            phrase: "gerade noch mangelhafte Leistung",   np: "01" },
+
+        { code: "6",   label: "6",   name: "ungenügend",                        phrase: "ungenügende Leistung",               np: "00" }
+      ];
+
+      // -----------------------------------------------------------------------
+      // 2. 22 Tonfälle in 3 Gruppen + 3-stufige Würz-Stärke
+      // -----------------------------------------------------------------------
+      const TONE_GROUPS = [
+        {
+          id: "warm",
+          label: "Wertschätzend & Bestärkend",
+          tones: [
+            { id: "begeistert",   name: "Begeistert",   note: "lebhaft anerkennend" },
+            { id: "hervorragend", name: "Hervorragend", note: "klar herausstellend" },
+            { id: "preisend",     name: "Preisend",     note: "hoch würdigend" },
+            { id: "lobend",       name: "Lobend",       note: "deutlich anerkennend" },
+            { id: "wohlwollend",  name: "Wohlwollend",  note: "zugewandt und verständnisvoll" },
+            { id: "ermutigend",   name: "Ermutigend",   note: "aufbauend und motivierend" },
+            { id: "troestend",    name: "Tröstend",     note: "aufrichtend bei Schwierigkeiten" }
+          ]
+        },
+        {
+          id: "calm",
+          label: "Nüchtern & Analytisch",
+          tones: [
+            { id: "neutral",        name: "Neutral",       note: "unaufgeregt und zurückgenommen" },
+            { id: "sachlich",       name: "Sachlich",      note: "auf Kriterien bezogen" },
+            { id: "ausgewogen",     name: "Ausgewogen",    note: "Stärken und Schwächen abwägend" },
+            { id: "konstruktiv",    name: "Konstruktiv",   note: "lösungsorientiert" },
+            { id: "praezise",       name: "Präzise",       note: "genau und trennscharf" },
+            { id: "analytisch",     name: "Analytisch",    note: "systematisch zergliedernd" },
+            { id: "zurueckhaltend", name: "Zurückhaltend", note: "vorsichtig abwägend" }
+          ]
+        },
+        {
+          id: "sharp",
+          label: "Deutlich, Streng & Pointiert",
+          tones: [
+            { id: "direkt",      name: "Direkt",      note: "ungeschönt und klar" },
+            { id: "kritisch",    name: "Kritisch",    note: "Brüche deutlich benennend" },
+            { id: "streng",      name: "Streng",      note: "maßstabstreu und konsequent" },
+            { id: "sehr_streng", name: "Sehr streng", note: "erhebliche Mängel scharf fassend" },
+            { id: "enttaeuscht", name: "Enttäuscht", note: "hinter Erwartungen zurückbleibend" },
+            { id: "wuetend",     name: "Wütend",     note: "deutlich verärgert über Nachlässigkeit" },
+            { id: "ironisch",    name: "Ironisch",    note: "trocken zugespitzt" },
+            { id: "vernichtend", name: "Vernichtend", note: "rundum ablehnend" }
+          ]
+        }
+      ];
+
+      const SPICE_TEXT = {
+        sanft: "Dezente Färbung über einzelne Wörter.",
+        spuerbar: "Klar erkennbare sprachliche Haltung in den Abschnitten.",
+        pointiert: "Ausgeprägte, unmissverständliche Färbung ohne Floskeln."
+      };
+
+      // -----------------------------------------------------------------------
+      // 3. LehrplanPLUS Gymnasium Bayern (Klassen 5–13)
+      // -----------------------------------------------------------------------
+      const CLASSES = [
+        { id: "5",  label: "5" },
+        { id: "6",  label: "6" },
+        { id: "7",  label: "7" },
+        { id: "8",  label: "8" },
+        { id: "9",  label: "9" },
+        { id: "10", label: "10" },
+        { id: "11", label: "11" },
+        { id: "12", label: "12" },
+        { id: "13", label: "13" }
+      ];
+
+      const FORMATS = [
+        { id: "5-erz",  cls: "5",  area: "Erzählen",            title: "Erzählung / Erlebniserzählung",          criteria: ["Spannungsbogen und Höhepunkt", "Präteritum und geordnete Abfolge", "Anschauliche Details"] },
+        { id: "5-reiz", cls: "5",  area: "Erzählen",            title: "Reizwort- & Fantasiegeschichte",         criteria: ["Einbindung aller Impulse", "Schlüssiger Handlungsverlauf", "Stimmiger Abschluss"] },
+        { id: "5-fab",  cls: "5",  area: "Erzählen",            title: "Fabel / Märchen weiterschreiben",        criteria: ["Gattungsmerkmale gewahrt", "Stimmige Fortführung", "Passender Schluss bzw. Lehre"] },
+        { id: "5-ber",  cls: "5",  area: "Berichten & Schildern", title: "Unfall- & Vorgangsbericht",              criteria: ["W-Fragen und sachlicher Ablauf", "Präteritum ohne Wertung", "Klare Schrittfolge"] },
+        { id: "5-bes",  cls: "5",  area: "Berichten & Schildern", title: "Gegenstands- & Tierbeschreibung",        criteria: ["Geordnete Gliederung", "Sachliche Merkmale und Verhalten", "Treffende Begriffe"] },
+        { id: "5-br",   cls: "5",  area: "Brief & Appell",      title: "Persönlicher & sachlicher Brief",        criteria: ["Briefrahmen und Anrede", "Klarer Anlass und Ton", "Nachvollziehbare Begründung"] },
+
+        { id: "6-kern", cls: "6",  area: "Erzählen",            title: "Ausgestalten eines Erzählkerns",         criteria: ["Entfaltung des Erzählkerns", "Spannung und Figurenzeichnung", "Geschlossener Gesamtbogen"] },
+        { id: "6-pers", cls: "6",  area: "Erzählen",            title: "Perspektivwechsel",                      criteria: ["Konsequente Perspektive", "Innensicht der Figur", "Passender Handlungsanschluss"] },
+        { id: "6-sage", cls: "6",  area: "Erzählen",            title: "Sage & Schwank",                         criteria: ["Gattungsmerkmale aufgegriffen", "Eigenständige Ausgestaltung", "Pointierter Schluss"] },
+        { id: "6-matb", cls: "6",  area: "Berichten & Schildern", title: "Materialgestützter Bericht",             criteria: ["Auswertung der Materialien", "Sachlicher Berichtstil", "Geordneter Aufbau"] },
+        { id: "6-vorg", cls: "6",  area: "Berichten & Schildern", title: "Vorgangs- & Wegbeschreibung",            criteria: ["Klare Schritt- bzw. Wegfolge", "Präsens und eindeutige Angaben", "Nachvollziehbarkeit"] },
+        { id: "6-stel", cls: "6",  area: "Argumentieren",       title: "Begründete Stellungnahme (Brief/E-Mail)",criteria: ["Form und Adressatenbezug", "Klarer Standpunkt mit Gründen", "Passende Beispiele"] },
+
+        { id: "7-inhl", cls: "7",  area: "Informieren",         title: "Inhaltsangabe (literarischer Text)",     criteria: ["Basissatz mit Autor, Titel, Textsorte, Thema", "Präsens und indirekte Rede", "Straffung auf das Wesentliche"] },
+        { id: "7-inhs", cls: "7",  area: "Informieren",         title: "Inhaltsangabe (Sachtext)",               criteria: ["Einleitungssatz und Kernaussage", "Sachliche Wiedergabe im Präsens", "Keine eigene Wertung"] },
+        { id: "7-char", cls: "7",  area: "Informieren",         title: "Personen- & Bildbeschreibung",           criteria: ["Geordnete Beobachtung", "Rückschlüsse auf Charakter/Wirkung", "Sachlicher Ausdruck"] },
+        { id: "7-schi", cls: "7",  area: "Berichten & Schildern", title: "Schilderung",                            criteria: ["Stimmungsvolle Darstellung", "Anschauliche Sinnes- und Wortwahl", "Klare Gliederung"] },
+        { id: "7-eroe", cls: "7",  area: "Argumentieren",       title: "Steigernde Erörterung & Stellungnahme",  criteria: ["Hinführung und Fragestellung", "Steigernde Argumentation", "Beispiele und Fazit"] },
+        { id: "7-prod", cls: "7",  area: "Kreatives Schreiben",   title: "Innerer Monolog, Brief oder Leerstellen", criteria: ["Figuren- und Situationsbezug", "Stimmiger Ton und Textanschluss", "Gedanken- und Gefühlswelt"] },
+
+        { id: "8-lin",  cls: "8",  area: "Argumentieren",       title: "Steigernde Erörterung (mit Material)",   criteria: ["Problemaufriss und Steigerung", "Einbindung des Materials", "Begründetes Fazit"] },
+        { id: "8-dial", cls: "8",  area: "Argumentieren",       title: "Dialektische Erörterung (Pro & Kontra)", criteria: ["Gegenüberstellung der Positionen", "Abwägung und Entkräftung", "Eigenes begründetes Urteil"] },
+        { id: "8-kurz", cls: "8",  area: "Textuntersuchung",      title: "Untersuchung (Kurzgeschichte / Kalendergeschichte)", criteria: ["Basissatz und knappe Inhaltsangabe", "Figuren, Aufbau, Sprache und Belege", "Deutungsansatz"] },
+        { id: "8-ball", cls: "8",  area: "Textuntersuchung",      title: "Untersuchung von Balladen",              criteria: ["Handlung und Konfliktverlauf", "Formale und sprachliche Mittel", "Deutung der Aussage"] },
+
+        { id: "9-dial", cls: "9",  area: "Argumentieren",       title: "Dialektische Erörterung (gesellschaftlich)", criteria: ["Gesellschaftliche Fragestellung", "Differenzierte Abwägung", "Reflektiertes Fazit"] },
+        { id: "9-matd", cls: "9",  area: "Argumentieren",       title: "Materialgestützte dialektische Erörterung", criteria: ["Auswertung von Schaubildern & Texten", "Argumentative Abwägung", "Schlüssige Positionierung"] },
+        { id: "9-sach", cls: "9",  area: "Sachtextanalyse",     title: "Analyse von Zeitungsartikel, Kommentar & Rede", criteria: ["Basissatz, Thema und Aufbau", "Sprachlich-rhetorische Mittel", "Wirkungs- und Funktionsanalyse"] },
+        { id: "9-lit",  cls: "9",  area: "Literarische Analyse",  title: "Analyse (Kurzprosa, Drama, Gedicht)",      criteria: ["Basissatz und Deutungshypothese", "Aufbau, Figuren/Versmaß, Sprache", "Schlüssige Gesamtdeutung"] },
+
+        { id: "10-mati", cls: "10", area: "Materialgestützt",    title: "Materialgestützter informierender Text",  criteria: ["Auswahl und Verdichtung der Quellen", "Textsorten- und Adressatenbezug", "Saubere Belege"] },
+        { id: "10-mata", cls: "10", area: "Materialgestützt",    title: "Materialgestützter argumentierender Text (Essay/Rede)", criteria: ["Position und stringenter Aufbau", "Materialgestützte Begründung", "Prägnanter Schluss"] },
+        { id: "10-int",  cls: "10", area: "Interpretation",      title: "Interpretation (Epik, Drama, Gedicht)",    criteria: ["Basissatz, Deutungsthese und Kontext", "Form-, Struktur- und Sprachanalyse", "Kohärente Gesamtinterpretation"] },
+        { id: "10-prag", cls: "10", area: "Sachtextanalyse",     title: "Analyse politischer Reden & Meinungsbeiträge", criteria: ["Kontext, Intention und Argumentation", "Rhetorische und stilistische Mittel", "Kritische Wirkungsanalyse"] },
+
+        { id: "11-einz", cls: "11", area: "Interpretation",      title: "Einzeltextinterpretation (Oberstufe)",    criteria: ["Basissatz, Deutungsthese, Einordnung", "Tiefgehende Form- & Sprachanalyse", "Reflektiertes Interpretationsfazit"] },
+        { id: "12-verg", cls: "12", area: "Interpretation",      title: "Vergleichende Interpretation",           criteria: ["Kriteriengeleiteter Vergleich", "Funktionale Analyse der Mittel", "Abgewogenes Vergleichsfazit"] },
+        { id: "11-sacht",cls: "11", area: "Sachtextanalyse",     title: "Sachtextanalyse mit weiterführendem Schreibauftrag", criteria: ["Textanalyse und Intention", "Weiterführender Schreibauftrag / Stellungnahme", "Präzise Fach- und Zitiersprache"] },
+        { id: "12-eroe", cls: "12", area: "Erörterung",          title: "Erörterung einer These / Texterörterung", criteria: ["Rekonstruktion der These/Position", "Werk-/Materialbelege & Gegenprüfung", "Eigenständiges reflektiertes Urteil"] },
+        { id: "11-matv", cls: "11", area: "Materialgestützt",    title: "Adressatengerechte Darstellung aus Materialien/Daten", criteria: ["Auswertung von Texten, Grafiken, Daten", "Adressaten- und funktionsgerechter Aufbau", "Präzise Belegführung"] },
+        { id: "13-pos",  cls: "13", area: "Materialgestützt",    title: "Positionierender Text aus mehreren Materialien", criteria: ["Synthese mehrerer Materialien", "Stringente Argumentation", "Pointiertes, reflektiertes Fazit"] },
+        { id: "11-deb",  cls: "11", area: "Mündlich (40 BE)",    title: "Debatte / Diskussion",                   isOral: true, criteria: ["Inhalt & Sachkenntnis", "Argumentation & Struktur", "Gesprächsführung & Bezugnahme", "Sprache & Ausdruck"] },
+        { id: "11-vor",  cls: "11", area: "Mündlich (40 BE)",    title: "Kurzvortrag / Präsentation / Kolloquium", isOral: true, criteria: ["Inhalt & Sachkenntnis", "Argumentation & Struktur", "Gesprächsführung & Bezugnahme", "Sprache & Ausdruck"] },
+        { id: "11-mue",  cls: "11", area: "Mündlich (40 BE)",    title: "Mündliche Prüfung / Podiumsgespräch",    isOral: true, criteria: ["Inhalt & Sachkenntnis", "Argumentation & Struktur", "Gesprächsführung & Bezugnahme", "Sprache & Ausdruck"] }
+      ];
+
+      // -----------------------------------------------------------------------
+      // 4. Niveauskalierung & durchgängig unterschiedliche Bausteine a)–f)
+      // -----------------------------------------------------------------------
+      const BLOCKS = [
+        { key: "a", title: "a) Form & Aufbau" },
+        { key: "b", title: "b) Inhalt & Aufgabenverständnis" },
+        { key: "c", title: "c) Argumentation / Analyse / Gestaltung" },
+        { key: "d", title: "d) Stil, Ausdruck & Fachsprache" },
+        { key: "e", title: "e) Rechtschreibung & Zeichensetzung" },
+        { key: "f", title: "f) Aufgaben-Schwerpunkte & Erwartungshorizont", hasCriteria: true }
+      ];
+
+      function getClassMeta(clsId, scaleMode) {
+        const n = Number(clsId || 10);
+        let band = "Mittelstufe (Kl. 7–8)";
+        let info = "Klare Gliederung, nachvollziehbare Begründung bzw. Textarbeit, abwechslungsreicher Satzbau und verlässliche Sprachrichtigkeit.";
+        let shift = 0;
+
+        if (n <= 6) {
+          band = "Unterstufe (Kl. 5–6)";
+          info = "Anschauliche Darstellung, erkennbarer roter Faden, geordnete Abfolge und sichere Grundregeln in Rechtschreibung und Zeichensetzung.";
+          shift = -1;
+        } else if (n <= 8) {
+          band = "Mittelstufe (Kl. 7–8)";
+          info = "Klare Gliederung, nachvollziehbare Begründung bzw. Textarbeit, abwechslungsreicher Satzbau und solide Sprachrichtigkeit.";
+          shift = 0;
+        } else if (n <= 10) {
+          band = "Übergang Oberstufe (Kl. 9–10)";
+          info = "Saubere Text- bzw. Materialauswertung, treffende Fachbegriffe, abgewogenes Urteil und sprachliche Genauigkeit.";
+          shift = 0;
+        } else {
+          band = "Oberstufe (Kl. 11–13)";
+          info = "Differenzierte Analyse, methodische bzw. kontextuelle Einordnung, reflektiertes Urteil sowie präzise Ausdrucks- und Stilsicherheit.";
+          shift = 1;
+        }
+
+        if (scaleMode === "mild") shift -= 1;
+        if (scaleMode === "strict") shift += 1;
+
+        return { n, band, info, shift };
+      }
+
+      function scaledNote(rawNote, clsId, scaleMode, blockKey, overallCode) {
+        const base = Number(rawNote || 2);
+        if (base === 1) return 1;
+        if (blockKey === "a" && typeof overallCode === "string" && overallCode.startsWith("1") && base <= 2) {
+          return 1;
+        }
+        const meta = getClassMeta(clsId, scaleMode);
+        return Math.min(6, Math.max(1, base + meta.shift));
+      }
+
+      // Alle 6 Bausteine × 6 Notenstufen × 3 Varianten sind klar voneinander getrennt
+      function getBlockVariants(key, formatTitle, rawNote, clsId, scaleMode, isSie, overallCode) {
+        const fmt = formatTitle || "die Aufgabe";
+        const n = Number(clsId || 10);
+        const du = isSie ? "Sie" : "du";
+        const dein = isSie ? "Ihre" : "deine";
+        const eff = scaledNote(rawNote, clsId, scaleMode, key, overallCode);
+
+        const lvl =
+          n <= 6 ? "altersgerecht und anschaulich"
+          : n <= 8 ? "klar geordnet und nachvollziehbar"
+          : n <= 10 ? "methodisch sauber und treffend"
+          : "auf Oberstufenniveau analytisch und reflektiert";
+
+        const map = {
+          a: {
+            1: [
+              `Formal und strukturell ist ${dein} Arbeit zu „${fmt}“ durchgängig stimmig, sauber gegliedert und in sich geschlossen aufgebaut.`,
+              `Aufbau, Übergänge und formale Gestaltung greifen bei „${fmt}“ nahtlos ineinander und tragen den gesamten Gedankengang ohne Brüche.`,
+              `Die äußere Form und die innere Ordnung ${dein} Textes zu „${fmt}“ sind klar durchdacht und überzeugend umgesetzt.`
+            ],
+            2: [
+              `Form und Aufbau sind bei „${fmt}“ insgesamt klar und nachvollziehbar angelegt, wobei einzelne Übergänge noch etwas geschmeidiger wirken könnten.`,
+              `Die Gliederung trägt ${dein} Text zu „${fmt}“ verlässlich, auch wenn an einer Stelle ein stärkerer roter Faden hilfreich wäre.`,
+              `Formal macht ${dein} Bearbeitung von „${fmt}“ einen geordneten Eindruck; kleine Straffungen im Aufbau würden die Linie noch schärfer machen.`
+            ],
+            3: [
+              `Der Aufbau zu „${fmt}“ ist in seinen Grundzügen erkennbar, wirkt an einigen Übergängen aber noch etwas unverbunden.`,
+              `Formale Vorgaben werden bei „${fmt}“ weitgehend beachtet, doch die Gewichtung der einzelnen Abschnitte fällt unterschiedlich stark aus.`,
+              `Die Struktur lässt sich bei „${fmt}“ nachvollziehen, könnte insgesamt aber straffer geführt und klarer auf das Ziel ausgerichtet sein.`
+            ],
+            4: [
+              `Aufbau und formale Gestaltung zu „${fmt}“ zeigen deutliche Schwächen, sodass die Gedankenführung streckenweise stockt.`,
+              `Eine klare Gliederung ist bei „${fmt}“ nur ansatzweise erkennbar; Übergänge zwischen den Abschnitten fehlen zum Teil.`,
+              `Die äußere Form wird bei „${fmt}“ nur teilweise eingehalten, und der innere Aufbau wirkt insgesamt wenig gefestigt.`
+            ],
+            5: [
+              `Ein durchgängiger, tragfähiger Aufbau ist bei „${fmt}“ kaum erkennbar, und formale Standards werden vielfach verfehlt.`,
+              `Die Abschnitte zu „${fmt}“ stehen oft unverbunden nebeneinander, was das Lesen und Nachvollziehen erheblich erschwert.`,
+              `Weder die formale Anlage noch die Struktur ${dein} Textes zu „${fmt}“ tragen eine zusammenhängende Darstellung.`
+            ],
+            6: [
+              `Eine geordnete Struktur und die Einhaltung grundlegender formaler Anforderungen sind bei „${fmt}“ nicht erkennbar.`,
+              `Der Text zu „${fmt}“ weist keinen tragfähigen Aufbau auf und lässt eine nachvollziehbare Ordnung vollständig vermissen.`,
+              `Formale Vorgaben und eine stringente Gliederung fehlen bei „${fmt}“ durchgängig.`
+            ]
+          },
+          b: {
+            1: [
+              `${du.charAt(0).toUpperCase() + du.slice(1)} erfasst die Aufgabenstellung in allen Teilen treffsicher und durchdringst den Gegenstand ${lvl}.`,
+              `Inhaltlich triffst ${du} den Kern der Aufgabe genau und entwickelst ${dein} Gedanken durchweg sachgerecht und zielgerichtet.`,
+              `${dein.replace(/^./, (m) => m.toUpperCase())} Aufgabenverständnis zeigt sich in einer präzisen, gehaltvollen und konsequent auf den Gegenstand bezogenen Bearbeitung.`
+            ],
+            2: [
+              `${du.charAt(0).toUpperCase() + du.slice(1)} erfasst die Aufgabe zuverlässig und bearbeitest die wesentlichen Inhalte fundiert, auch wenn ein Aspekt noch etwas tiefer ausgelotet werden könnte.`,
+              `Inhaltlich überzeugst ${du} mit einem sicheren Blick für das Wesentliche; an einzelnen Stellen bleibt noch Raum für mehr Tiefe.`,
+              `Die Anforderungen der Aufgabe setzt ${du} gut um und triffst die wichtigsten Punkte, lässt aber vereinzelt noch feinere Differenzierung offen.`
+            ],
+            3: [
+              `${du.charAt(0).toUpperCase() + du.slice(1)} greifst die zentralen Punkte der Aufgabe auf, bleibst in der inhaltlichen Durchdringung aber teilweise an der Oberfläche.`,
+              `Das Aufgabenverständnis ist im Kern vorhanden, doch einzelne Teilaspekte werden nur knapp oder wenig vertieft behandelt.`,
+              `Inhaltlich gelingen ${du} brauchbare Ansätze, während andere Vorgaben der Aufgabe eher allgemein bleiben.`
+            ],
+            4: [
+              `Die Aufgabenstellung wird nur in Teilen erfüllt; zentrale inhaltliche Gesichtspunkte bleiben unzureichend oder ungenau bearbeitet.`,
+              `${dein.replace(/^./, (m) => m.toUpperCase())} Zugang zum Thema zeigt deutliche Lücken, sodass wichtige Anforderungen der Aufgabe nicht hinreichend abgedeckt sind.`,
+              `Inhaltlich greifst ${du} zwar einzelne Aspekte auf, verfehlst aber an mehreren Stellen die eigentliche Zielrichtung der Aufgabe.`
+            ],
+            5: [
+              `Die Anforderungen der Aufgabe werden in weiten Teilen verfehlt, und die inhaltliche Bearbeitung bleibt stark lückenhaft.`,
+              `Wichtige Schwerpunkte der Aufgabenstellung fehlen oder werden so ungenau dargestellt, dass sie kaum weiterführen.`,
+              `Eine sachgerechte und aufgabenbezogene inhaltliche Auseinandersetzung ist insgesamt nur in Ansätzen zu erkennen.`
+            ],
+            6: [
+              `Die Aufgabenstellung ist inhaltlich nicht erfüllt; eine sachgerechte Auseinandersetzung mit dem Thema liegt nicht vor.`,
+              `Es fehlen sowohl das grundlegende Aufgabenverständnis als auch verwertbare inhaltliche Ansätze.`,
+              `Der Text geht an den inhaltlichen Anforderungen der Aufgabe vollständig vorbei.`
+            ]
+          },
+          c: {
+            1: [
+              `Im Hauptteil entfaltest ${du} ${dein} Argumentation bzw. Analyse schlüssig, differenziert und mit überzeugenden Belegen.`,
+              `${du.charAt(0).toUpperCase() + du.slice(1)} verknüpfst ${dein} Gedankenschritte folgerichtig, stützt Aussagen präzise am Material und gelangst zu tragfähigen Ergebnissen.`,
+              `Die Ausführung im Hauptteil zeichnet sich durch gedankliche Tiefe, klare Begründung und souveräne Materialarbeit aus.`
+            ],
+            2: [
+              `${dein.replace(/^./, (m) => m.toUpperCase())} Hauptteil ist gut nachvollziehbar aufgebaut und stützt sich auf stimmige Belege, könnte an einer Stelle aber noch pointierter zugespitzt werden.`,
+              `${du.charAt(0).toUpperCase() + du.slice(1)} argumentierst bzw. analysierst verlässlich und nachvollziehbar, während einzelne Begründungen noch etwas genauer entfaltet werden könnten.`,
+              `Die Durchführung im Hauptteil überzeugt durch klare Gedankenschritte und passende Nachweise, lässt aber vereinzelt noch schärfere Bezüge zu.`
+            ],
+            3: [
+              `${dein.replace(/^./, (m) => m.toUpperCase())} Gedankengänge sind teilweise schlüssig, doch fehlt es an einzelnen Stellen an genauerer Begründung oder passendem Beleg.`,
+              `Im Hauptteil finden sich gute Beobachtungen bzw. Argumente, die jedoch nicht immer konsequent zu Ende geführt werden.`,
+              `Die Darlegung im Hauptteil bleibt streckenweise zu allgemein und könnte durch präzisere Bezüge zum Material deutlich gewinnen.`
+            ],
+            4: [
+              `Die Argumentation bzw. Analyse wirkt oft sprunghaft oder unvollständig und wird zu wenig durch belastbare Belege gestützt.`,
+              `Gedankenschritte sind nur teilweise nachvollziehbar, und Zusammenhänge werden häufig behauptet statt schlüssig hergeleitet.`,
+              `Im Hauptteil überwiegen oberflächliche Aussagen, während eine vertiefte Auseinandersetzung mit dem Gegenstand zu kurz kommt.`
+            ],
+            5: [
+              `Eine nachvollziehbare Argumentation oder stringente Analyse ist im Hauptteil kaum erkennbar, und Belege fehlen weitgehend.`,
+              `Gedankengänge brechen im Hauptteil häufig ab oder bleiben so vage, dass keine tragfähige Linie entsteht.`,
+              `Die Ausführung im Hauptteil bleibt in weiten Teilen unzusammenhängend und wird den Anforderungen nicht gerecht.`
+            ],
+            6: [
+              `Eine schlüssige Argumentation, Analyse oder gestalterische Entfaltung ist im Hauptteil nicht vorhanden.`,
+              `Nachvollziehbare Begründungen und sachgerechte Bezüge zum Gegenstand fehlen vollständig.`,
+              `Der Hauptteil lässt keine eigenständige, tragfähige Ausarbeitung erkennen.`
+            ]
+          },
+          d: {
+            1: [
+              `${dein.replace(/^./, (m) => m.toUpperCase())} sprachlicher Ausdruck ist treffsicher, abwechslungsreich und sicher auf das geforderte Niveau abgestimmt.`,
+              `${du.charAt(0).toUpperCase() + du.slice(1)} formulierst klar, gewandt und fachsprachlich angemessen, sodass ${dein} Gedanken präzise zur Geltung kommen.`,
+              `Stilistisch und sprachlich überzeugt der Text durch hohe Sicherheit, treffende Wortwahl und gelungene Satzbauvarianz.`
+            ],
+            2: [
+              `${du.charAt(0).toUpperCase() + du.slice(1)} schreibst sprachlich sicher und gut lesbar; einzelne Formulierungen ließen sich noch etwas präziser und abwechslungsreicher gestalten.`,
+              `Ausdruck und Fachsprache sind überwiegend treffend gewählt, auch wenn gelegentlich eine schlichtere oder wiederholte Wendung auffällt.`,
+              `Sprachlich bewegst ${du} dich auf einem guten Niveau mit klaren Sätzen, wobei noch etwas mehr Feinheit im Ausdruck möglich wäre.`
+            ],
+            3: [
+              `Der sprachliche Ausdruck ist insgesamt verständlich, wirkt aber streckenweise etwas eintönig oder ungenau in der Wortwahl.`,
+              `${du.charAt(0).toUpperCase() + du.slice(1)} nutzt teils passende Begriffe, lässt aber bei Satzbau und Fachsprache noch die nötige Genauigkeit vermissen.`,
+              `Sprachlich gelingen ${du} ordentliche Passagen, doch fallen wiederholt unpräzise oder allzu umgangssprachliche Wendungen auf.`
+            ],
+            4: [
+              `Ausdruck und Stil beeinträchtigen an mehreren Stellen die Klarheit des Textes durch ungenaue Wortwahl und eintönigen Satzbau.`,
+              `Fachsprachliche Begriffe werden selten oder ungenau eingesetzt, und manche Formulierungen wirken wenig zielgerichtet.`,
+              `Die sprachliche Gestaltung zeigt deutliche Unsicherheiten, die den Sinn einzelner Sätze verunklaren.`
+            ],
+            5: [
+              `Sprachliche Unsicherheiten, unpassende Wortwahl und unklare Satzstrukturen erschweren das Verständnis erheblich.`,
+              `Ein angemessener Stil und verlässliche Formulierungen sind kaum durchgehalten.`,
+              `Die sprachliche Darstellung bleibt weithin unpräzise und bricht mehrfach gedanklich ab.`
+            ],
+            6: [
+              `Der sprachliche Ausdruck ist durchgängig unzureichend und verhindert eine klare Verständlichkeit.`,
+              `Eine sachgerechte, verständliche Formulierung liegt in weiten Teilen nicht vor.`,
+              `Sprachlich und stilistisch sind grundlegende Anforderungen nicht erfüllt.`
+            ]
+          },
+          e: {
+            1: [
+              `Rechtschreibung und Zeichensetzung beherrschst ${du} durchweg sicher und nahezu fehlerfrei.`,
+              `Orthografie und Interpunktion sind sehr zuverlässig umgesetzt und stören den Lesefluss an keiner Stelle.`,
+              `Sowohl in der Rechtschreibung als auch in der Zeichensetzung zeigst ${du} eine ausgezeichnete Sicherheit.`
+            ],
+            2: [
+              `Rechtschreibung und Zeichensetzung sind insgesamt gut beherrscht; nur vereinzelt schleicht sich ein Flüchtigkeitsfehler ein.`,
+              `${du.charAt(0).toUpperCase() + du.slice(1)} gehst mit Orthografie und Interpunktion zuverlässig um, wobei bei komplexeren Satzzeichen noch kleine Unsicherheiten auftreten.`,
+              `Die Rechtschreibung ist weitgehend fehlerfrei, und auch bei der Zeichensetzung gelingt ${du} der Großteil sicher.`
+            ],
+            3: [
+              `Bei Rechtschreibung und Zeichensetzung treten wiederholt Fehler auf, die den Gesamteindruck etwas trüben, das Lesen aber noch zulassen.`,
+              `Grundlegende Regeln beherrschst ${du}, doch häufen sich insbesondere bei der Zeichensetzung oder bei bestimmten Wortgruppen Flüchtigkeiten.`,
+              `Orthografie und Interpunktion zeigen erkennbare Lücken, ohne den Text vollständig unverständlich zu machen.`
+            ],
+            4: [
+              `Häufigere Fehler in Rechtschreibung und Zeichensetzung zeigen deutliche Regelunsicherheiten und beeinträchtigen den Text.`,
+              `Sowohl bei der Rechtschreibung als auch bei der Interpunktion fehlen an mehreren Stellen sichere Grundlagen.`,
+              `Fehler bei Groß- und Kleinschreibung, Getrennt- und Zusammenschreibung oder Satzzeichen fallen spürbar ins Gewicht.`
+            ],
+            5: [
+              `Schwere und gehäufte Fehler in Rechtschreibung und Zeichensetzung erschweren das Lesen deutlich.`,
+              `Unsicherheiten in Orthografie und Interpunktion ziehen sich durch weite Teile der Arbeit.`,
+              `Wichtige Regeln der Rechtschreibung und Zeichensetzung werden vielfach nicht eingehalten.`
+            ],
+            6: [
+              `Rechtschreibung und Zeichensetzung sind in so hohem Maße fehlerhaft, dass der Text kaum noch verständlich ist.`,
+              `Grundlegende Kenntnisse der Orthografie und Interpunktion sind nicht erkennbar.`,
+              `Durchgängige Verstöße gegen Rechtschreibung und Zeichensetzung prägen das gesamte Schriftbild.`
+            ]
+          },
+          f: {
+            1: [
+              `Alle Teilaufgaben und Kriterien der Aufgabenstellung hast ${du} vollständig, genau und souverän erfüllt.`,
+              `Sämtliche Vorgaben des Erwartungshorizonts greifst ${du} zielgerichtet auf und setzt sie überzeugend um.`,
+              `Jede geforderte Schwerpunktsetzung wird von ${isSie ? "Ihnen" : "dir"} präzise und durchgängig sachgerecht bearbeitet.`
+            ],
+            2: [
+              `Die geforderten Schwerpunkte setzt ${du} größtenteils überzeugend um, während ein einzelner Punkt noch etwas mehr Ausarbeitung vertragen könnte.`,
+              `Den Erwartungshorizont erfüllst ${du} insgesamt gut; bei einem Teilaspekt bleibt noch Luft nach oben.`,
+              `Die meisten Vorgaben der Aufgabe sind verlässlich abgedeckt, auch wenn ein Schwerpunkt noch knapper ausfällt.`
+            ],
+            3: [
+              `Einzelne Schwerpunkte der Aufgabe bearbeitest ${du} passend, während andere nur teilweise oder knapp erfüllt werden.`,
+              `Der Erwartungshorizont wird in Teilen erreicht, doch fallen einzelne Kriterien deutlich knapper aus als andere.`,
+              `${du.charAt(0).toUpperCase() + du.slice(1)} triffst zwar zentrale Vorgaben, lässt aber bei mehreren Teilaufgaben noch Tiefe oder Vollständigkeit vermissen.`
+            ],
+            4: [
+              `Mehrere Schwerpunkte der Aufgabenstellung werden nur unvollständig oder ungenau eingelöst.`,
+              `Der Erwartungshorizont ist nur in Ansätzen erfüllt, da wichtige Teilaufgaben zu knapp oder gar nicht bearbeitet sind.`,
+              `An mehreren Kriterien der Aufgabe geht die Bearbeitung vorbei oder bleibt hinter den Erwartungen zurück.`
+            ],
+            5: [
+              `Die meisten Schwerpunkte und Vorgaben der Aufgabenstellung bleiben unerfüllt oder stark lückenhaft.`,
+              `Ein Großteil des Erwartungshorizonts wird verfehlt, sodass zentrale Anforderungen offenbleiben.`,
+              `Den geforderten Schwerpunkten wird die Arbeit insgesamt nicht gerecht.`
+            ],
+            6: [
+              `Keiner der geforderten Schwerpunkte der Aufgabenstellung ist sachgerecht erfüllt.`,
+              `Die Vorgaben des Erwartungshorizonts sind vollständig verfehlt.`,
+              `Eine Erfüllung der Aufgaben-Schwerpunkte liegt nicht vor.`
+            ]
+          }
+        };
+
+        return (map[key]?.[eff] || map.a[eff]).map((txt, idx) => ({
+          label: `Variante ${idx + 1}/3`,
+          text: txt
+        }));
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. Tonfall & Würz-Stärke (22 Tonfälle × 3 Stufen ohne Floskeln)
+      // -----------------------------------------------------------------------
+      function lowerHead(s) {
+        if (!s) return "";
+        return s.charAt(0).toLowerCase() + s.slice(1);
+      }
+
+      function upperHead(s) {
+        if (!s) return "";
+        return s.charAt(0).toUpperCase() + s.slice(1);
+      }
+
+      function styleBlock(text, toneId, spice, blockKey, isSie) {
+        if (!text) return "";
+        let out = text.trim();
+        const du = isSie ? "Sie" : "du";
+        const dein = isSie ? "Ihre" : "deine";
+
+        const wordShifts = {
+          begeistert:     [[/\bübergänge\b/gi, "Übergänge"], [/\büberzeugend\b/g, "besonders überzeugend"], [/\bsicher und gut lesbar\b/g, "lebendig, klar und gut lesbar"]],
+          hervorragend:   [[/\büberzeugend\b/g, "ausgesprochen fundiert"], [/\bzuverlässig\b/g, "sehr verlässlich"]],
+          preisend:       [[/\bstimmig, sauber gegliedert\b/g, "vorbildlich und klar gegliedert"], [/\bübergänge\b/gi, "Übergänge"]],
+          lobend:         [[/\bgut um\b/g, "sehr erfreulich um"], [/\bklar und nachvollziehbar\b/g, "übersichtlich und nachvollziehbar"]],
+          wohlwollend:    [[/\bknapp\b/g, "noch etwas knapp"], [/\bdeutliche Schwächen\b/g, "noch offene Stellen"]],
+          ermutigend:     [[/\bLuft nach oben\b/g, "ein gutes Fundament für den nächsten Schritt"], [/\bnoch etwas tiefer\b/g, "mit etwas Übung noch tiefer"]],
+          troestend:      [[/\bdeutliche Schwächen\b/g, "diesmal noch offene Stellen"], [/\bvielfach\b/g, "diesmal noch häufiger"]],
+          zurueckhaltend: [[/\bgut um\b/g, "im Wesentlichen um"], [/\büberzeugend\b/g, "brauchbar"]],
+          konstruktiv:    [[/\ban der Oberfläche\b/g, "ohne nähere Erläuterung"]],
+          praezise:       [[/\beinzelnen Stellen\b/g, "den am Rand markierten Stellen"]],
+          analytisch:     [[/\bGrundzügen\b/g, "strukturellen Grundzügen"], [/\bGliederung\b/g, "gedankliche Gliederung"]],
+          direkt:         [[/\bknapp\b/g, "zu knapp"], [/\bLuft nach oben\b/g, "deutlichen Nachholbedarf"]],
+          kritisch:       [[/\bkleine Unsicherheiten\b/g, "wiederkehrende Schwächen"], [/\bknapp\b/g, "zu oberflächlich"]],
+          streng:         [[/\bkleine Unsicherheiten\b/g, "deutliche Mängel"], [/\bmerklich\b/g, "erheblich"]],
+          sehr_streng:    [[/\bdeutliche Lücken\b/g, "gravierende Lücken"], [/\bmerklich\b/g, "massiv"]],
+          enttaeuscht:    [[/\bLuft nach oben\b/g, "spürbar hinter den Möglichkeiten zurück"], [/\bFlüchtigkeitsfehler\b/g, "vermeidbare Flüchtigkeitsfehler"]],
+          wuetend:        [[/\bdeutliche Lücken\b/g, "inakzeptable Lücken"], [/\bmerklich\b/g, "massiv"]],
+          ironisch:       [[/\bknapp\b/g, "überraschend wortkarg"], [/\bkleine Unsicherheiten\b/g, "großzügig gehandhabte Regeln"]],
+          vernichtend:    [[/\blückenhaft\b/g, "durchweg unbrauchbar"], [/\bdeutliche Lücken\b/g, "durchgängige Defizite"]]
+        };
+
+        (wordShifts[toneId] || []).forEach(([rx, rep]) => {
+          out = out.replace(rx, rep);
+        });
+
+        const extras = {
+          begeistert:     { b: { spuerbar: "Der Zugriff auf das Thema hat Zug.", pointiert: "Schon der Beginn nimmt mit und trifft den Kern." }, c: { spuerbar: "Die Gedanken greifen überzeugend ineinander.", pointiert: "Jeder Schritt trägt den nächsten mit spürbarer Tiefe." } },
+          hervorragend:   { b: { spuerbar: "Die inhaltliche Anlage ist klar ausgerichtet.", pointiert: "Hier verbindet sich gedankliche Klarheit mit sicherem Zugriff." }, c: { spuerbar: "Belege und Gedankenführung sind sauber aufeinander bezogen.", pointiert: "Die Durchdringung prägt den gesamten Hauptteil." } },
+          preisend:       { b: { spuerbar: "Diese inhaltliche Sicherheit verdient hohe Anerkennung.", pointiert: "Die gedankliche Reife des Einstiegs sticht deutlich hervor." }, c: { spuerbar: "Die Ausführung wirkt rundum geschlossen.", pointiert: "Belegführung und Durchdringung sind vorbildlich." } },
+          lobend:         { b: { spuerbar: "Das schafft eine stimmige Grundlage.", pointiert: "Der Zugang ist ansprechend und treffend gewählt." }, c: { spuerbar: "Die geordnete Entfaltung überzeugt.", pointiert: "Die sorgfältige Arbeit ist deutlich sichtbar." } },
+          wohlwollend:    { b: { spuerbar: `Man erkennt, dass ${du} ${dein} Gedanken geordnet hast.`, pointiert: "Die guten Ansätze sind gut erkennbar." }, c: { spuerbar: "Die Grundgedanken tragen bereits ein Stück weit.", pointiert: "Mit etwas mehr Ruhe bei den Belegen wird der Text noch runder." } },
+          ermutigend:     { b: { spuerbar: "Darauf lässt sich gut aufbauen.", pointiert: "Der Grundstein für eine gelungene Bearbeitung ist gelegt." }, c: { spuerbar: "Wenn die Ansätze weitergeführt werden, gewinnt der Text an Gewicht.", pointiert: "Gute Gedanken konsequent zu Ende führen – darauf lässt sich aufbauen." } },
+          troestend:      { b: { spuerbar: "Unsicherheiten schmälern den Einsatz nicht.", pointiert: "Auch wenn der Zugang diesmal schwerfiel, bleibt der Ansatz erkennbar." }, c: { spuerbar: "Solche Lücken lassen sich Schritt für Schritt schließen.", pointiert: "Die angestrichenen Stellen lassen sich gezielt aufarbeiten." } },
+          zurueckhaltend: { b: { spuerbar: "In Grundzügen trägt das.", pointiert: "Der Zugriff bleibt eher zurückhaltend." }, c: { spuerbar: "Manches bleibt noch eher an der Oberfläche.", pointiert: "Weiterführende Akzente werden hier noch zurückgehalten." } },
+          konstruktiv:    { b: { spuerbar: "Eine schärfere Zuspitzung auf die Leitfrage würde den Übergang erleichtern.", pointiert: "Hilfreich wäre es, die Leitgedanken schon zu Beginn klar zu benennen." }, c: { spuerbar: "Nach Belegen lohnt sich ein eigener Erklärungssatz.", pointiert: "Jeden Beleg mit einer kurzen eigenen Deutung verknüpfen." } },
+          praezise:       { b: { spuerbar: "Begriffliche Genauigkeit ist hier entscheidend.", pointiert: "Maßgeblich ist die trennscharfe Bestimmung von Thema und Bezug." }, c: { spuerbar: "Genauere Textbezüge erhöhen die Aussagekraft.", pointiert: "Wiedergabe und eigene Deutung klar trennen." } },
+          analytisch:     { b: { spuerbar: "Die Anlage lässt die Zielrichtung erkennen.", pointiert: "Funktional legt die Anlage den Rahmen für die Untersuchung fest." }, c: { spuerbar: "Die Struktur der Gedankenführung tritt hervor.", pointiert: "Wo Belege unkommentiert bleiben, sinkt die Stringenz." } },
+          direkt:         { b: { spuerbar: "Hier fehlt es an Schärfe.", pointiert: "Der Zugriff bleibt zu unbestimmt." }, c: { spuerbar: "Ohne eigene Erläuterung hängen Belege in der Luft.", pointiert: "Vieles bleibt Behauptung ohne tragfähige Begründung." } },
+          kritisch:       { b: { spuerbar: "Hier zeigen sich Ungenauigkeiten für den weiteren Verlauf.", pointiert: "Die ungenaue Anlage erschwert die weitere Arbeit." }, c: { spuerbar: "In der Verknüpfung zeigen sich spürbare Brüche.", pointiert: "Die Argumentation bleibt stellenweise zu vage." } },
+          streng:         { b: { spuerbar: "Eine tragfähige inhaltliche Linie wird hier verfehlt.", pointiert: "Schon der Zugang lässt die nötige Genauigkeit vermissen." }, c: { spuerbar: "Die geforderte Tiefe wird hier verfehlt.", pointiert: "Ohne belastbare Belege entsteht keine tragfähige Untersuchung." } },
+          sehr_streng:    { b: { spuerbar: "Schon der Zugang lässt Sicherheit vermissen.", pointiert: "Die Erschließung genügt den Anforderungen nicht." }, c: { spuerbar: "Die inhaltlichen Defizite wiegen hier schwer.", pointiert: "Gedankliche Ordnung und Textarbeit bleiben weit zurück." } },
+          enttaeuscht:    { b: { spuerbar: "Hier wäre mehr Sorgfalt zu erwarten gewesen.", pointiert: "Der Zugriff wirkt zu wenig durchdacht." }, c: { spuerbar: "Hier wäre deutlich mehr möglich gewesen.", pointiert: "Durch oberflächliche Belege geht viel Potenzial verloren." } },
+          wuetend:        { b: { spuerbar: "Eine so flüchtige Bearbeitung verfehlt den Auftakt.", pointiert: "Es ist ärgerlich, wie achtlos Vorgaben übergangen werden." }, c: { spuerbar: "Nachlässigkeit zieht sich durch den Hauptteil.", pointiert: "Unfertige Ausarbeitungen belasten diesen Teil erheblich." } },
+          ironisch:       { b: { spuerbar: "Ein allzu großer Aufwand wurde hier nicht betrieben.", pointiert: "Der Zugang verzichtet auf jede unnötige Vertiefung." }, c: { spuerbar: "Eigene Gedanken halten sich hier dezent zurück.", pointiert: "Die Belege bleiben weitgehend unter sich." } },
+          vernichtend:    { b: { spuerbar: "Hier wird das Thema verfehlt.", pointiert: "Ein tragfähiger Zugang fehlt vollständig." }, c: { spuerbar: "So entsteht kein tragfähiger Gedankengang.", pointiert: "Der Hauptteil bleibt ohne Substanz und Ordnung." } }
+        };
+
+        const add = extras[toneId]?.[blockKey]?.[spice];
+        if (add) out = `${out} ${add}`;
+        return out;
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. Kriterien / Schwerpunkte als Fließtext (ein eigener Satz je Punkt)
+      // -----------------------------------------------------------------------
+      function buildCriteriaFlow(items, toneId, spice, isSie, seed, clsId) {
+        const active = (items || []).filter((x) => x.status !== "off");
+        if (!active.length) return "";
+
+        const du = isSie ? "Sie" : "du";
+        const dein = isSie ? "Ihre" : "deine";
+        const upper = Number(clsId || 10) >= 11;
+
+        const plusS = [
+          (c) => `Beim Punkt ${lowerHead(c)} zeigt sich bereits ein stimmiger Zugriff, der den Text gut trägt.`,
+          (c) => `Das Kriterium ${lowerHead(c)} hast ${du} überzeugend bearbeitet und sauber eingebunden.`,
+          (c) => `Was ${lowerHead(c)} betrifft, gelingt die Umsetzung verlässlich und dem Format angemessen.`,
+          (c) => `Auch bei ${lowerHead(c)} arbeitet ${dein} Text genau und zielgerichtet.`
+        ];
+
+        const tildeS = [
+          (c) => `Beim Kriterium ${lowerHead(c)} sind Grundzüge sichtbar, doch sollte dieser Punkt noch genauer greifen.`,
+          (c) => `Den Punkt ${lowerHead(c)} greifst ${du} auf, lässt dabei aber noch Raum für genauere Belege und Zuspitzung.`,
+          (c) => `Was ${lowerHead(c)} angeht, reicht die Bearbeitung in Ansätzen aus, fällt aber noch recht knapp aus.`,
+          (c) => `Hinsichtlich ${lowerHead(c)} bleibt noch Luft nach oben, weil die Ausführungen hier noch knapper geraten.`
+        ];
+
+        const minusS = [
+          (c) => `Das Kriterium ${lowerHead(c)} kommt in dieser Fassung noch zu kurz und braucht eine tragfähige Bearbeitung.`,
+          (c) => `Den Punkt ${lowerHead(c)} lässt ${du} bislang weitgehend offen, was die Aussagekraft spürbar mindert.`,
+          (c) => `Was ${lowerHead(c)} betrifft, bleibt der Text noch hinter den Vorgaben zurück.`,
+          (c) => `Bei ${lowerHead(c)} zeigt sich noch eine deutliche Lücke.`
+        ];
+
+        return active
+          .map((item, i) => {
+            const k = (i + (seed || 0)) % 4;
+            let s = item.status === "plus" ? plusS[k](item.label)
+                  : item.status === "tilde" ? tildeS[k](item.label)
+                  : minusS[k](item.label);
+
+            if (spice === "pointiert" && ["direkt", "kritisch", "streng", "sehr_streng", "wuetend", "vernichtend"].includes(toneId)) {
+              if (item.status === "minus") {
+                s = s.replace(/zeigt sich noch eine deutliche Lücke\.$/, "wird ein Kernanspruch verfehlt.");
+                s = s.replace(/was die Aussagekraft spürbar mindert\.$/, "was die gesamte Darstellung erheblich belastet.");
+              }
+            } else if (spice === "pointiert" && ["begeistert", "hervorragend", "preisend", "lobend"].includes(toneId) && item.status === "plus") {
+              s = s.replace(/und dem Format angemessen\.$/, upper ? "und auf einem sehr hohen Oberstufenniveau." : "und rundum gelungen.");
+            }
+            return upperHead(s);
+          })
+          .join(" ");
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. Förderhinweis / Nächste Schritte
+      // -----------------------------------------------------------------------
+      const GOAL_PRESETS = [
+        "Textbelege präziser einbetten und auswerten",
+        "Überleitungen zwischen den Abschnitten schärfen",
+        "Satzbau variieren und Wiederholungen vermeiden",
+        "Einleitung knapper auf die Kernfrage zuspitzen",
+        "Inhaltswiedergabe und Deutung klarer trennen",
+        "Zeichensetzung bei Nebensätzen sorgfältiger prüfen",
+        "Gegenpositionen fairer aufgreifen und entkräften",
+        "Erzähltempus und Perspektive konsequent halten"
+      ];
+
+      function buildNextStepsSentence(goals, toneId, spice, isSie) {
+        const list = (goals || []).map((g) => g.trim().replace(/[.!?]+$/, "")).filter(Boolean).map(lowerHead);
+        if (!list.length) return "";
+
+        const joined =
+          list.length === 1 ? `darauf, ${list[0]}`
+          : list.length === 2 ? `darauf, ${list[0]} sowie ${list[1]}`
+          : `darauf, ${list[0]}, ${list[1]} und ${list[2]}`;
+
+        const achte = isSie ? "Achten Sie" : "Achte";
+        const dein = isSie ? "Ihre" : "deine";
+
+        if (["direkt", "kritisch", "streng", "sehr_streng", "enttaeuscht", "wuetend", "vernichtend"].includes(toneId)) {
+          return spice === "pointiert"
+            ? `Für die nächste Arbeit ist es nötig, gezielt ${joined}, damit ${dein} Text den Anforderungen verlässlich gerecht wird.`
+            : `${achte} bei der nächsten Arbeit konsequent ${joined}.`;
+        }
+        if (["begeistert", "hervorragend", "preisend", "lobend", "wohlwollend", "ermutigend", "troestend"].includes(toneId)) {
+          return `Für die nächste Arbeit lohnt es sich, gezielt ${joined} – so lässt sich an die guten Ansätze unmittelbar anknüpfen.`;
+        }
+        return `Für die nächste Arbeit empfiehlt es sich, gezielt ${joined}.`;
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. State & 40-BE-Logik
+      // -----------------------------------------------------------------------
+      const STORAGE_KEY = "ktg_minimal_5_13_custom";
+
+      function todayIso() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function fmtDate(iso) {
+        if (!iso) return "";
+        const p = iso.split("-");
+        return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : iso;
+      }
+
+      function loadCustom() {
+        try {
+          const r = localStorage.getItem(STORAGE_KEY);
+          const a = r ? JSON.parse(r) : [];
+          return Array.isArray(a) ? a : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveCustom(arr) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+        } catch (e) {}
+      }
+
+      function makeFormatState(fmt) {
+        const blocks = {};
+        BLOCKS.forEach((b) => {
+          blocks[b.key] = { note: 2, variant: 0, custom: "", edited: false };
+        });
+        const criteria = ((fmt && fmt.criteria) || ["Aufgabenstellung bearbeiten"]).map((label, i) => ({
+          id: `c-${Date.now()}-${i}`,
+          label,
+          status: i === 0 ? "plus" : i === 1 ? "tilde" : "plus"
+        }));
+        return { blocks, criteria, goals: [] };
+      }
+
+      const state = {
+        clsId: "10",
+        formatId: "10-int",
+        freeCombine: false,
+        area: "ALL",
+        query: "",
+        studentName: "",
+        bogenDate: todayIso(),
+        teacherSign: "",
+        bogenWithBlocks: false,
+        address: "du",
+        gradeCode: "2-",
+        plusOneIdx: 0,
+        npMode: false,
+        scale: "auto",
+        toneId: "ausgewogen",
+        spice: "spuerbar",
+        criteriaInFlow: true,
+        stepsEnabled: false,
+        extraGoals: [],
+        view: "both",
+        oralManual: false,
+        oralTopic: "Soll ein soziales Pflichtjahr eingeführt werden?",
+        oralShowBe: true,
+        oral: { sach: 7, arg: 7, gesp: 6, spr: 6 },
+        customFormats: loadCustom(),
+        perFormat: {}
+      };
+
+      function allFormats() {
+        return [...FORMATS, ...state.customFormats];
+      }
+
+      function activeFormat() {
+        const list = allFormats();
+        return list.find((f) => f.id === state.formatId) || list[0];
+      }
+
+      function formatState(fmt) {
+        if (!fmt) return { blocks: {}, criteria: [], goals: [] };
+        if (!state.perFormat[fmt.id]) {
+          state.perFormat[fmt.id] = makeFormatState(fmt);
+        }
+        return state.perFormat[fmt.id];
+      }
+
+      function gradeInfo(code) {
+        return GRADES.find((g) => g.code === code) || GRADES.find((g) => g.code === "2-") || GRADES[0];
+      }
+
+      function closingPhrase(g) {
+        if (g.code === "1+" && Array.isArray(g.alt)) {
+          return g.alt[state.plusOneIdx % g.alt.length];
+        }
+        return g.phrase;
+      }
+
+      function oralSum() {
+        return Number(state.oral.sach || 0) + Number(state.oral.arg || 0) + Number(state.oral.gesp || 0) + Number(state.oral.spr || 0);
+      }
+
+      function gradeFrom40Be(be) {
+        if (be >= 39) return "1++";
+        if (be >= 37) return "1+";
+        if (be >= 35) return "1";
+        if (be >= 33) return "1-";
+        if (be >= 31) return "2+";
+        if (be >= 28) return "2";
+        if (be >= 26) return "2-";
+        if (be >= 23) return "3+";
+        if (be >= 20) return "3";
+        if (be >= 18) return "3-";
+        if (be >= 15) return "4+";
+        if (be >= 13) return "4";
+        if (be >= 11) return "4-";
+        if (be >= 7)  return "5";
+        return "6";
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. Textaufbau
+      // -----------------------------------------------------------------------
+      function blockOutputText(bDef, fmt, fState, withCriteria) {
+        const st = fState.blocks[bDef.key] || { note: 2, variant: 0, custom: "", edited: false };
+        const isSie = state.address === "sie";
+        let raw = "";
+        if (st.edited && st.custom.trim() !== "") {
+          raw = st.custom.trim();
+        } else {
+          const vars = getBlockVariants(bDef.key, fmt.title, st.note, state.clsId, state.scale, isSie, state.gradeCode);
+          raw = (vars[st.variant % vars.length] || vars[0]).text;
+        }
+        let res = styleBlock(raw, state.toneId, state.spice, bDef.key, isSie);
+        if (bDef.hasCriteria && withCriteria && state.criteriaInFlow && fState.criteria?.length) {
+          const cFlow = buildCriteriaFlow(fState.criteria, state.toneId, state.spice, isSie, st.variant || 0, state.clsId);
+          if (cFlow) res = `${res} ${cFlow}`;
+        }
+        return res;
+      }
+
+      function tailLines(fmt, g) {
+        const fState = formatState(fmt);
+        const isSie = state.address === "sie";
+        const lines = [];
+        if ((fmt?.isOral || state.oralManual) && state.oralShowBe) {
+          lines.push(`Gesamtpunktzahl: ${oralSum()} / 40 BE`);
+        }
+        if (state.stepsEnabled && fState.goals?.length) {
+          const s = buildNextStepsSentence(fState.goals, state.toneId, state.spice, isSie);
+          if (s) lines.push(s);
+        }
+        lines.push("Vergleiche im Detail meine Bemerkungen in der Arbeit!");
+        const tag = state.npMode ? `(${g.np} NP = ${g.label})` : `(${g.label})`;
+        lines.push(`Insgesamt eine ${closingPhrase(g)}! ${tag}`);
+        return lines;
+      }
+
+      function buildFlow() {
+        const fmt = activeFormat();
+        const fState = formatState(fmt);
+        const g = gradeInfo(state.gradeCode);
+
+        const a = blockOutputText(BLOCKS[0], fmt, fState, false);
+        const b = blockOutputText(BLOCKS[1], fmt, fState, false);
+        const c = blockOutputText(BLOCKS[2], fmt, fState, false);
+        const d = blockOutputText(BLOCKS[3], fmt, fState, false);
+        const e = blockOutputText(BLOCKS[4], fmt, fState, false);
+        const f = blockOutputText(BLOCKS[5], fmt, fState, true);
+
+        const name = state.studentName.trim();
+        const first = name
+          ? `${name}, ${lowerHead(a)}`
+          : state.address === "du_name"
+          ? `Name, ${lowerHead(a)}`
+          : upperHead(a);
+
+        const parts = [];
+        if (fmt?.isOral && state.oralTopic.trim()) {
+          parts.push(`Thema: ${state.oralTopic.trim()}`);
+        }
+        parts.push(first);
+        parts.push(b);
+        parts.push([c, f].filter(Boolean).join(" "));
+        parts.push([d, e].filter(Boolean).join(" "));
+        parts.push(tailLines(fmt, g).join("\n"));
+        return parts.filter(Boolean).join("\n\n");
+      }
+
+      function buildBlocksSummary() {
+        const fmt = activeFormat();
+        const fState = formatState(fmt);
+        const g = gradeInfo(state.gradeCode);
+        const isSie = state.address === "sie";
+        const out = [];
+        const who = state.studentName.trim() ? `${state.studentName.trim()} · ` : "";
+        out.push(`${who}Klasse ${state.clsId} · ${fmt.title}`);
+        out.push("");
+        BLOCKS.forEach((b) => {
+          out.push(`${b.title}: ${upperHead(blockOutputText(b, fmt, fState, true))}`);
+        });
+        if (state.stepsEnabled && fState.goals?.length) {
+          const s = buildNextStepsSentence(fState.goals, state.toneId, state.spice, isSie);
+          if (s) out.push(`g) Nächste Schritte: ${s}`);
+        }
+        out.push("");
+        out.push(...tailLines(fmt, g));
+        return out.join("\n");
+      }
+
+      function buildBogenBody() {
+        const base = buildFlow();
+        return state.bogenWithBlocks ? `${base}\n\nBausteine a)–f):\n${buildBlocksSummary()}` : base;
+      }
+
+      // -----------------------------------------------------------------------
+      // 10. Rendern
+      // -----------------------------------------------------------------------
+      function renderClasses() {
+        const el = document.getElementById("classStrip");
+        if (!el) return;
+        el.innerHTML = CLASSES.map((c) => {
+          const act = c.id === state.clsId ? "class-btn active tnum" : "class-btn tnum";
+          return `<button type="button" class="${act}" data-cls="${c.id}">Kl. ${c.label}</button>`;
+        }).join("");
+      }
+
+      function renderNiveau() {
+        const meta = getClassMeta(state.clsId, state.scale);
+        const fmt = activeFormat();
+        const badge = document.getElementById("niveauBadge");
+        const sum = document.getElementById("niveauSummary");
+        const det = document.getElementById("niveauDetail");
+        const freeSw = document.getElementById("freeCombineSwitch");
+
+        if (freeSw) freeSw.checked = Boolean(state.freeCombine);
+        if (badge) badge.textContent = meta.band;
+        if (sum) {
+          const extra = state.freeCombine && fmt.cls !== state.clsId ? ` (Format Kl. ${fmt.cls} → Kl. ${state.clsId})` : "";
+          sum.textContent = `${fmt.title}${extra}`;
+        }
+        if (det) det.textContent = meta.info;
+      }
+
+      function renderAreaAndFormat() {
+        const areaSel = document.getElementById("areaSelect");
+        const fmtSel = document.getElementById("formatSelect");
+        const all = allFormats();
+        const pool = state.freeCombine ? all : all.filter((f) => f.cls === state.clsId);
+        const areas = Array.from(new Set(pool.map((f) => f.area).filter(Boolean)));
+
+        if (state.area !== "ALL" && !areas.includes(state.area)) {
+          state.area = "ALL";
+        }
+
+        if (areaSel) {
+          areaSel.innerHTML = [`<option value="ALL">Alle Bereiche</option>`, ...areas.map((a) => `<option value="${a}" ${a === state.area ? "selected" : ""}>${a}</option>`)].join("");
+        }
+
+        const q = state.query.trim().toLowerCase();
+        let list = state.freeCombine ? all : all.filter((f) => f.cls === state.clsId);
+        if (state.area !== "ALL") list = list.filter((f) => f.area === state.area);
+        if (q) {
+          const matches = all.filter((f) => f.title.toLowerCase().includes(q) || f.area.toLowerCase().includes(q));
+          if (matches.length) list = matches;
+        }
+        if (!list.length) list = pool.length ? pool : all;
+        if (!list.some((f) => f.id === state.formatId)) {
+          state.formatId = list[0].id;
+        }
+
+        if (fmtSel) {
+          fmtSel.innerHTML = list.map((f) => {
+            const pfx = state.freeCombine || q ? `[Kl. ${f.cls}] ` : "";
+            return `<option value="${f.id}" ${f.id === state.formatId ? "selected" : ""}>${pfx}${f.title}</option>`;
+          }).join("");
+        }
+
+        const cur = activeFormat();
+        const delBtn = document.getElementById("btnRemoveCustom");
+        if (delBtn) delBtn.style.display = cur?.isCustom ? "inline-flex" : "none";
+      }
+
+      function renderGradeAndTone() {
+        const gSel = document.getElementById("gradeSelect");
+        const npLine = document.getElementById("npLine");
+        const npSw = document.getElementById("npSwitch");
+        const scSel = document.getElementById("scaleSelect");
+        const spiceHint = document.getElementById("spiceHint");
+        const toneBox = document.getElementById("toneCategories");
+        const toneInfo = document.getElementById("activeToneInfo");
+
+        if (npSw) npSw.checked = Boolean(state.npMode);
+        if (scSel) scSel.value = state.scale;
+
+        if (gSel) {
+          gSel.innerHTML = GRADES.map((g) => {
+            const phr = g.code === "1+" ? closingPhrase(g) : g.phrase;
+            const npPart = state.npMode ? ` · ${g.np} NP` : "";
+            return `<option value="${g.code}" ${g.code === state.gradeCode ? "selected" : ""}>${g.label} ${g.name} (${phr}${npPart})</option>`;
+          }).join("");
+        }
+
+        const curG = gradeInfo(state.gradeCode);
+        if (npLine) npLine.textContent = `${curG.np} NP = ${curG.label}`;
+        if (spiceHint) spiceHint.textContent = SPICE_TEXT[state.spice] || SPICE_TEXT.spuerbar;
+
+        document.querySelectorAll("[data-spice]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-spice") === state.spice);
+        });
+
+        if (toneBox) {
+          toneBox.innerHTML = TONE_GROUPS.map((grp) => {
+            const sharp = grp.id === "sharp";
+            const pills = grp.tones.map((t) => {
+              const cls = `${sharp ? "tone-pill sharp" : "tone-pill"} ${t.id === state.toneId ? "active" : ""}`;
+              return `<button type="button" class="${cls}" data-tone="${t.id}" title="${t.note}">${t.name}</button>`;
+            }).join("");
+            return `<div class="tone-cat ${sharp ? "is-sharp" : ""}"><div class="tone-cat-label">${grp.label}</div><div class="tone-list">${pills}</div></div>`;
+          }).join("");
+        }
+
+        if (toneInfo) {
+          let activeTone = TONE_GROUPS[1].tones[2];
+          TONE_GROUPS.forEach((g) => {
+            const hit = g.tones.find((t) => t.id === state.toneId);
+            if (hit) activeTone = hit;
+          });
+          toneInfo.textContent = `Tonfall: ${activeTone.name} (${activeTone.note}) · Würze: ${state.spice}`;
+        }
+      }
+
+      function renderOral() {
+        const fmt = activeFormat();
+        const sec = document.getElementById("oralSection");
+        const sw = document.getElementById("oralToggleSwitch");
+        const sumLbl = document.getElementById("oralSumLabel");
+        const sliders = document.getElementById("oralSliders");
+
+        const show = Boolean(fmt?.isOral || state.oralManual);
+        if (sw) sw.checked = show;
+        if (!sec) return;
+        sec.style.display = show ? "block" : "none";
+        if (!show) return;
+
+        const fields = [
+          { k: "sach", l: "Inhalt / Sachkenntnis" },
+          { k: "arg",  l: "Argumentation / Struktur" },
+          { k: "gesp", l: "Gesprächsführung / Bezugnahme" },
+          { k: "spr",  l: "Sprache / Ausdruck" }
+        ];
+
+        if (sliders) {
+          sliders.innerHTML = fields.map((f) => {
+            const v = Number(state.oral[f.k] || 0);
+            return `
+              <div class="p-2.5 rounded-lg" style="background-color: var(--bg-card-alt); border: 1px solid var(--line);">
+                <div class="flex justify-between text-xs mb-1">
+                  <span>${f.l}</span>
+                  <span class="font-medium tnum" style="color: var(--accent);">${v} / 10</span>
+                </div>
+                <input type="range" min="0" max="10" step="1" value="${v}" data-oral-key="${f.k}" class="w-full cursor-pointer" />
+              </div>
+            `;
+          }).join("");
+        }
+
+        const total = oralSum();
+        const sug = gradeInfo(gradeFrom40Be(total));
+        if (sumLbl) sumLbl.textContent = `${total} / 40 BE → ${sug.label} (${sug.np} NP)`;
+      }
+
+      function renderBlocks() {
+        const listEl = document.getElementById("blocksList");
+        if (!listEl) return;
+        const fmt = activeFormat();
+        const fState = formatState(fmt);
+        const isSie = state.address === "sie";
+
+        listEl.innerHTML = BLOCKS.map((b) => {
+          const st = fState.blocks[b.key] || { note: 2, variant: 0, custom: "", edited: false };
+          const vars = getBlockVariants(b.key, fmt.title, st.note, state.clsId, state.scale, isSie, state.gradeCode);
+          const curVar = vars[st.variant % vars.length] || vars[0];
+          const val = st.edited ? st.custom : upperHead(curVar.text);
+
+          const steps = [1, 2, 3, 4, 5, 6].map((n) => {
+            const act = !st.edited && st.note === n ? "n-step active tnum" : "n-step tnum";
+            return `<button type="button" class="${act}" data-bkey="${b.key}" data-bn="${n}">${n}</button>`;
+          }).join("");
+
+          let critHtml = "";
+          if (b.hasCriteria) {
+            const on = Boolean(state.criteriaInFlow);
+            const rows = (fState.criteria || []).map((c) => {
+              return `
+                <div class="crit-row" data-cid="${c.id}" style="opacity:${c.status === "off" ? "0.55" : "1"};">
+                  <span class="font-medium">${c.label}</span>
+                  <div class="flex gap-1">
+                    <button type="button" class="st-btn ${c.status === "plus" ? "active" : ""}" data-cstatus="plus">Erfüllt (+)</button>
+                    <button type="button" class="st-btn warn ${c.status === "tilde" ? "active" : ""}" data-cstatus="tilde">Knapp (~)</button>
+                    <button type="button" class="st-btn warn ${c.status === "minus" ? "active" : ""}" data-cstatus="minus">Fehlt (-)</button>
+                    <button type="button" class="st-btn off ${c.status === "off" ? "active" : ""}" data-cstatus="off">Aus</button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+
+            critHtml = `
+              <div class="mt-2.5 pt-2.5 border-t" style="border-color: var(--line);">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-medium" style="color: var(--ink-main);">Schwerpunkte &amp; Erwartungshorizont im Fließtext</span>
+                  <label class="sw-wrap" for="criteriaSwitch">
+                    <input type="checkbox" id="criteriaSwitch" class="sw-input" ${on ? "checked" : ""} />
+                    <span class="sw-box"></span>
+                    <span>Aktiv</span>
+                  </label>
+                </div>
+                <div style="display:${on ? "block" : "none"};">
+                  ${rows}
+                  <div class="flex gap-2 mt-2">
+                    <input type="text" id="newCritInput" placeholder="Kriterium / Schwerpunkt hinzufügen …" />
+                    <button type="button" id="btnAddCrit" class="act-btn sm">+ Punkt</button>
+                    <button type="button" id="btnResetCrit" class="act-btn sm">Vorgabe</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="mod-item">
+              <div class="mod-top">
+                <span class="mod-name">${b.title}${st.edited ? ' <span class="text-xs font-normal" style="color:var(--accent);">(angepasst)</span>' : ""}</span>
+                <div class="flex items-center gap-1.5">
+                  <div class="flex gap-0.5">${steps}</div>
+                  <button type="button" class="act-btn sm tnum" data-bact="var" data-bkey="${b.key}">${curVar.label}</button>
+                  <button type="button" class="act-btn sm" data-bact="orig" data-bkey="${b.key}">Vorgabe</button>
+                </div>
+              </div>
+              <textarea data-bact="txt" data-bkey="${b.key}" rows="2">${val}</textarea>
+              ${critHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderSteps() {
+        const sw = document.getElementById("stepsSwitch");
+        const box = document.getElementById("stepsBox");
+        const cnt = document.getElementById("stepsCountLabel");
+        const chips = document.getElementById("goalChips");
+
+        if (sw) sw.checked = Boolean(state.stepsEnabled);
+        if (!box) return;
+        box.style.display = state.stepsEnabled ? "block" : "none";
+        if (!state.stepsEnabled) return;
+
+        const fState = formatState(activeFormat());
+        const chosen = fState.goals || [];
+        const pool = Array.from(new Set([...GOAL_PRESETS, ...state.extraGoals, ...chosen]));
+
+        if (cnt) cnt.textContent = `${chosen.length} / 3 gewählt`;
+        if (chips) {
+          chips.innerHTML = pool.map((g) => {
+            const act = chosen.includes(g);
+            return `<button type="button" class="act-btn sm ${act ? "selected" : ""}" data-goal="${g.replace(/"/g, "&quot;")}">${act ? "✓ " : ""}${g}</button>`;
+          }).join("");
+        }
+      }
+
+      function renderPreview() {
+        const fmt = activeFormat();
+        const g = gradeInfo(state.gradeCode);
+        const flowText = buildFlow();
+        const blocksText = buildBlocksSummary();
+
+        const flowOut = document.getElementById("flowOutput");
+        const blocksOut = document.getElementById("blocksOutput");
+        const flowCap = document.getElementById("flowCaption");
+        const flowStats = document.getElementById("flowStats");
+        const badge = document.getElementById("previewBadge");
+
+        const who = state.studentName.trim() || (state.address === "du_name" ? "Name" : "Rückmeldung");
+        if (flowCap) flowCap.textContent = `${who} · ${fmt.title}`;
+        if (flowStats) {
+          const words = flowText.trim() ? flowText.trim().split(/\s+/).length : 0;
+          flowStats.textContent = `${words} Wörter`;
+        }
+        if (badge) {
+          badge.textContent = state.npMode ? `${g.np} NP (${g.label})` : `Note ${g.label}`;
+        }
+
+        if (flowOut) {
+          flowOut.textContent = flowText;
+          flowOut.classList.remove("fade-in");
+          void flowOut.offsetWidth;
+          flowOut.classList.add("fade-in");
+        }
+        if (blocksOut) blocksOut.textContent = blocksText;
+
+        const isBogen = state.view === "bogen";
+        document.getElementById("flowView").style.display = !isBogen && state.view !== "blocks" ? "block" : "none";
+        document.getElementById("blocksView").style.display = !isBogen && state.view !== "flow" ? "block" : "none";
+        document.getElementById("bogenView").style.display = isBogen ? "block" : "none";
+
+        document.getElementById("tabBoth")?.classList.toggle("selected", state.view === "both");
+        document.getElementById("tabFlow")?.classList.toggle("selected", state.view === "flow");
+        document.getElementById("tabBlocks")?.classList.toggle("selected", state.view === "blocks");
+        document.getElementById("tabBogen")?.classList.toggle("selected", state.view === "bogen");
+
+        if (isBogen) {
+          const nInp = document.getElementById("bogenNameInput");
+          const dInp = document.getElementById("bogenDateInput");
+          const sInp = document.getElementById("bogenSignInput");
+          const bSw = document.getElementById("bogenBlocksSwitch");
+
+          if (nInp && document.activeElement !== nInp) nInp.value = state.studentName;
+          if (dInp && document.activeElement !== dInp) dInp.value = state.bogenDate;
+          if (sInp && document.activeElement !== sInp) sInp.value = state.teacherSign;
+          if (bSw) bSw.checked = Boolean(state.bogenWithBlocks);
+
+          const dateStr = fmtDate(state.bogenDate) || fmtDate(todayIso());
+          const bePart = (fmt?.isOral || state.oralManual) ? ` · ${oralSum()}/40 BE` : "";
+          const gradeStr = state.npMode ? `${g.label} (${g.np} NP · ${g.name})${bePart}` : `${g.label} (${g.name})${bePart}`;
+
+          document.getElementById("bogenGradeTop").textContent = state.npMode ? `${g.np} NP (${g.label})` : `Note ${g.label}`;
+          document.getElementById("bMetaName").textContent = state.studentName.trim() || "—";
+          document.getElementById("bMetaClass").textContent = `Klasse ${state.clsId}`;
+          document.getElementById("bMetaFormat").textContent = fmt.title;
+          document.getElementById("bMetaDate").textContent = dateStr;
+          document.getElementById("bMetaGrade").textContent = gradeStr;
+          document.getElementById("bBodyText").textContent = buildBogenBody();
+          document.getElementById("bSignDate").textContent = dateStr;
+          document.getElementById("bSignLine").textContent = state.teacherSign.trim() || "\u00A0";
+        }
+      }
+
+      function renderAll() {
+        renderClasses();
+        renderAreaAndFormat();
+        renderNiveau();
+        renderGradeAndTone();
+        renderOral();
+        renderBlocks();
+        renderSteps();
+        renderPreview();
+      }
+
+      function notify(msg) {
+        const el = document.getElementById("statusNote");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        window.clearTimeout(notify._t);
+        notify._t = window.setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function copyOut(text, msg, btn) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          notify(msg);
+          if (btn) {
+            const old = btn.textContent;
+            btn.textContent = "Kopiert";
+            btn.classList.add("copied");
+            window.clearTimeout(btn._t);
+            btn._t = window.setTimeout(() => {
+              btn.textContent = old;
+              btn.classList.remove("copied");
+            }, 1400);
+          }
+        } catch (e) {
+          notify("Bitte Text direkt markieren und kopieren.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      // -----------------------------------------------------------------------
+      // 11. Events
+      // -----------------------------------------------------------------------
+      function bind() {
+        document.getElementById("classStrip")?.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-cls]");
+          if (!btn) return;
+          state.clsId = btn.getAttribute("data-cls");
+          state.query = "";
+          const s = document.getElementById("searchInput");
+          if (s) s.value = "";
+          if (Number(state.clsId) >= 11) state.npMode = true;
+          renderAll();
+        });
+
+        document.getElementById("freeCombineSwitch")?.addEventListener("change", (e) => {
+          state.freeCombine = Boolean(e.target.checked);
+          renderAll();
+        });
+
+        document.getElementById("areaSelect")?.addEventListener("change", (e) => {
+          state.area = e.target.value;
+          renderAreaAndFormat();
+          renderNiveau();
+          renderOral();
+          renderBlocks();
+          renderPreview();
+        });
+
+        document.getElementById("searchInput")?.addEventListener("input", (e) => {
+          state.query = e.target.value || "";
+          renderAreaAndFormat();
+          renderNiveau();
+          renderOral();
+          renderBlocks();
+          renderPreview();
+        });
+
+        document.getElementById("formatSelect")?.addEventListener("change", (e) => {
+          state.formatId = e.target.value;
+          const f = activeFormat();
+          if (f && !state.freeCombine) state.clsId = f.cls;
+          renderAll();
+        });
+
+        document.getElementById("studentInput")?.addEventListener("input", (e) => {
+          state.studentName = e.target.value || "";
+          renderPreview();
+        });
+
+        document.getElementById("addressSelect")?.addEventListener("change", (e) => {
+          state.address = e.target.value;
+          renderBlocks();
+          renderPreview();
+        });
+
+        document.getElementById("btnToggleCustom")?.addEventListener("click", () => {
+          const box = document.getElementById("customFormBox");
+          const sel = document.getElementById("customLevelSelect");
+          if (!box) return;
+          const open = box.style.display === "none";
+          box.style.display = open ? "block" : "none";
+          if (open && sel && !sel.options.length) {
+            sel.innerHTML = CLASSES.map((c) => `<option value="${c.id}" ${c.id === state.clsId ? "selected" : ""}>Klasse ${c.label}</option>`).join("");
+          }
+        });
+
+        document.getElementById("btnSaveCustom")?.addEventListener("click", () => {
+          const title = (document.getElementById("customTitleInput")?.value || "").trim();
+          if (!title) {
+            notify("Bitte eine Bezeichnung angeben.");
+            return;
+          }
+          const cls = document.getElementById("customLevelSelect")?.value || state.clsId;
+          const rawC = (document.getElementById("customCriteriaInput")?.value || "").trim();
+          const criteria = rawC ? rawC.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean).slice(0, 6) : ["Aufgabenstellung bearbeiten", "Belege einbinden", "Sprachliche Genauigkeit"];
+          const isOral = /debatte|vortrag|präsentation|kolloquium|mündlich|gespräch/i.test(title);
+          const item = { id: `cstm-${Date.now()}`, cls, area: "Eigenes Format", title, isCustom: true, isOral, criteria };
+          state.customFormats.push(item);
+          saveCustom(state.customFormats);
+          state.clsId = cls;
+          state.formatId = item.id;
+          state.perFormat[item.id] = makeFormatState(item);
+          document.getElementById("customTitleInput").value = "";
+          document.getElementById("customCriteriaInput").value = "";
+          renderAll();
+          notify(`Format „${title}“ gespeichert.`);
+        });
+
+        document.getElementById("btnRemoveCustom")?.addEventListener("click", () => {
+          const cur = activeFormat();
+          if (!cur?.isCustom) return;
+          state.customFormats = state.customFormats.filter((x) => x.id !== cur.id);
+          saveCustom(state.customFormats);
+          delete state.perFormat[cur.id];
+          state.formatId = FORMATS[0].id;
+          state.clsId = FORMATS[0].cls;
+          renderAll();
+          notify("Eigenes Format entfernt.");
+        });
+
+        document.getElementById("npSwitch")?.addEventListener("change", (e) => {
+          state.npMode = Boolean(e.target.checked);
+          renderGradeAndTone();
+          renderPreview();
+        });
+
+        document.getElementById("gradeSelect")?.addEventListener("change", (e) => {
+          state.gradeCode = e.target.value;
+          renderGradeAndTone();
+          renderBlocks();
+          renderPreview();
+        });
+
+        document.getElementById("scaleSelect")?.addEventListener("change", (e) => {
+          state.scale = e.target.value;
+          renderNiveau();
+          renderBlocks();
+          renderPreview();
+        });
+
+        document.querySelectorAll("[data-spice]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.spice = b.getAttribute("data-spice");
+            renderGradeAndTone();
+            renderBlocks();
+            renderPreview();
+          });
+        });
+
+        document.getElementById("toneCategories")?.addEventListener("click", (e) => {
+          const pill = e.target.closest("[data-tone]");
+          if (!pill) return;
+          state.toneId = pill.getAttribute("data-tone");
+          renderGradeAndTone();
+          renderBlocks();
+          renderPreview();
+        });
+
+        document.getElementById("oralToggleSwitch")?.addEventListener("change", (e) => {
+          state.oralManual = Boolean(e.target.checked);
+          renderOral();
+          renderPreview();
+        });
+
+        document.getElementById("oralTopicInput")?.addEventListener("input", (e) => {
+          state.oralTopic = e.target.value || "";
+          renderPreview();
+        });
+
+        document.getElementById("oralBeInTextSwitch")?.addEventListener("change", (e) => {
+          state.oralShowBe = Boolean(e.target.checked);
+          renderPreview();
+        });
+
+        document.getElementById("oralSliders")?.addEventListener("input", (e) => {
+          const r = e.target.closest("[data-oral-key]");
+          if (!r) return;
+          state.oral[r.getAttribute("data-oral-key")] = Number(r.value || 0);
+          renderOral();
+          renderPreview();
+        });
+
+        document.getElementById("btnApplyOral")?.addEventListener("click", () => {
+          const total = oralSum();
+          const code = gradeFrom40Be(total);
+          state.gradeCode = code;
+          state.npMode = true;
+          const fState = formatState(activeFormat());
+          const baseN = total >= 35 ? 1 : total >= 26 ? 2 : total >= 18 ? 3 : total >= 11 ? 4 : total >= 5 ? 5 : 6;
+          BLOCKS.forEach((b) => {
+            if (fState.blocks[b.key]) {
+              fState.blocks[b.key].note = baseN;
+              fState.blocks[b.key].edited = false;
+            }
+          });
+          renderGradeAndTone();
+          renderBlocks();
+          renderPreview();
+          const g = gradeInfo(code);
+          notify(`${total} / 40 BE übernommen (${g.label} · ${g.np} NP).`);
+        });
+
+        document.querySelectorAll(".set-all-n").forEach((b) => {
+          b.addEventListener("click", () => {
+            const n = Number(b.getAttribute("data-n") || 2);
+            const fState = formatState(activeFormat());
+            BLOCKS.forEach((blk) => {
+              if (fState.blocks[blk.key]) {
+                fState.blocks[blk.key].note = n;
+                fState.blocks[blk.key].edited = false;
+              }
+            });
+            renderBlocks();
+            renderPreview();
+          });
+        });
+
+        document.getElementById("blocksList")?.addEventListener("click", (e) => {
+          const fmt = activeFormat();
+          const fState = formatState(fmt);
+
+          const nBtn = e.target.closest("[data-bn]");
+          if (nBtn) {
+            const k = nBtn.getAttribute("data-bkey");
+            const n = Number(nBtn.getAttribute("data-bn") || 2);
+            if (fState.blocks[k]) {
+              fState.blocks[k].note = n;
+              fState.blocks[k].edited = false;
+            }
+            renderBlocks();
+            renderPreview();
+            return;
+          }
+
+          const actBtn = e.target.closest("[data-bact]");
+          if (actBtn) {
+            const act = actBtn.getAttribute("data-bact");
+            const k = actBtn.getAttribute("data-bkey");
+            if (!fState.blocks[k]) return;
+            if (act === "var") {
+              fState.blocks[k].variant = (Number(fState.blocks[k].variant || 0) + 1) % 3;
+              fState.blocks[k].edited = false;
+            } else if (act === "orig") {
+              fState.blocks[k].edited = false;
+              fState.blocks[k].custom = "";
+            }
+            renderBlocks();
+            renderPreview();
+            return;
+          }
+
+          const stBtn = e.target.closest("[data-cstatus]");
+          if (stBtn) {
+            const row = stBtn.closest("[data-cid]");
+            const item = (fState.criteria || []).find((x) => x.id === row?.getAttribute("data-cid"));
+            if (item) {
+              item.status = stBtn.getAttribute("data-cstatus");
+              renderBlocks();
+              renderPreview();
+            }
+            return;
+          }
+
+          if (e.target.closest("#btnAddCrit")) {
+            const inp = document.getElementById("newCritInput");
+            const val = (inp?.value || "").trim();
+            if (!val) return;
+            fState.criteria.push({ id: `c-${Date.now()}`, label: val, status: "plus" });
+            renderBlocks();
+            renderPreview();
+            return;
+          }
+
+          if (e.target.closest("#btnResetCrit")) {
+            fState.criteria = ((fmt && fmt.criteria) || ["Aufgabenstellung bearbeiten"]).map((label, i) => ({
+              id: `c-${Date.now()}-${i}`,
+              label,
+              status: i === 0 ? "plus" : i === 1 ? "tilde" : "plus"
+            }));
+            renderBlocks();
+            renderPreview();
+          }
+        });
+
+        document.getElementById("blocksList")?.addEventListener("change", (e) => {
+          if (e.target?.id === "criteriaSwitch") {
+            state.criteriaInFlow = Boolean(e.target.checked);
+            renderBlocks();
+            renderPreview();
+          }
+        });
+
+        document.getElementById("blocksList")?.addEventListener("input", (e) => {
+          const ta = e.target.closest('textarea[data-bact="txt"]');
+          if (!ta) return;
+          const k = ta.getAttribute("data-bkey");
+          const fState = formatState(activeFormat());
+          if (fState.blocks[k]) {
+            fState.blocks[k].custom = ta.value;
+            fState.blocks[k].edited = true;
+          }
+          renderPreview();
+        });
+
+        document.getElementById("stepsSwitch")?.addEventListener("change", (e) => {
+          state.stepsEnabled = Boolean(e.target.checked);
+          const fState = formatState(activeFormat());
+          if (state.stepsEnabled && !fState.goals.length) {
+            fState.goals = [GOAL_PRESETS[0], GOAL_PRESETS[1]];
+          }
+          renderSteps();
+          renderPreview();
+        });
+
+        document.getElementById("goalChips")?.addEventListener("click", (e) => {
+          const chip = e.target.closest("[data-goal]");
+          if (!chip) return;
+          const g = chip.getAttribute("data-goal");
+          const fState = formatState(activeFormat());
+          const idx = fState.goals.indexOf(g);
+          if (idx >= 0) {
+            fState.goals.splice(idx, 1);
+          } else {
+            if (fState.goals.length >= 3) {
+              notify("Maximal 3 Ziele auswählbar.");
+              return;
+            }
+            fState.goals.push(g);
+          }
+          renderSteps();
+          renderPreview();
+        });
+
+        document.getElementById("btnSuggestGoals")?.addEventListener("click", () => {
+          const fState = formatState(activeFormat());
+          const picks = [];
+          if ((fState.blocks.c?.note || 2) >= 3) picks.push("Textbelege präziser einbetten und auswerten");
+          if ((fState.blocks.a?.note || 2) >= 3) picks.push("Überleitungen zwischen den Abschnitten schärfen");
+          if ((fState.blocks.d?.note || 2) >= 3) picks.push("Satzbau variieren und Wiederholungen vermeiden");
+          if ((fState.blocks.e?.note || 2) >= 3) picks.push("Zeichensetzung bei Nebensätzen sorgfältiger prüfen");
+          (fState.criteria || []).forEach((c) => {
+            if ((c.status === "tilde" || c.status === "minus") && picks.length < 3) {
+              if (/deut|inhalt/i.test(c.label)) picks.push("Inhaltswiedergabe und Deutung klarer trennen");
+              else if (/pro|kontra|abwäg|gegen/i.test(c.label)) picks.push("Gegenpositionen fairer aufgreifen und entkräften");
+              else if (/tempus|perspektiv|präteritum/i.test(c.label)) picks.push("Erzähltempus und Perspektive konsequent halten");
+            }
+          });
+          while (picks.length < 2) {
+            const next = GOAL_PRESETS.find((x) => !picks.includes(x));
+            if (!next) break;
+            picks.push(next);
+          }
+          fState.goals = Array.from(new Set(picks)).slice(0, 3);
+          renderSteps();
+          renderPreview();
+          notify("Ziele vorgeschlagen.");
+        });
+
+        document.getElementById("btnClearGoals")?.addEventListener("click", () => {
+          formatState(activeFormat()).goals = [];
+          renderSteps();
+          renderPreview();
+        });
+
+        document.getElementById("btnAddGoal")?.addEventListener("click", () => {
+          const inp = document.getElementById("newGoalInput");
+          const val = (inp?.value || "").trim();
+          if (!val) return;
+          if (!state.extraGoals.includes(val)) state.extraGoals.push(val);
+          const fState = formatState(activeFormat());
+          if (!fState.goals.includes(val)) {
+            if (fState.goals.length >= 3) fState.goals.shift();
+            fState.goals.push(val);
+          }
+          inp.value = "";
+          renderSteps();
+          renderPreview();
+        });
+
+        document.getElementById("tabBoth")?.addEventListener("click", () => { state.view = "both"; renderPreview(); });
+        document.getElementById("tabFlow")?.addEventListener("click", () => { state.view = "flow"; renderPreview(); });
+        document.getElementById("tabBlocks")?.addEventListener("click", () => { state.view = "blocks"; renderPreview(); });
+        document.getElementById("tabBogen")?.addEventListener("click", () => { state.view = "bogen"; renderPreview(); });
+
+        document.getElementById("bogenNameInput")?.addEventListener("input", (e) => {
+          state.studentName = e.target.value || "";
+          const m = document.getElementById("studentInput");
+          if (m) m.value = state.studentName;
+          renderPreview();
+        });
+
+        document.getElementById("bogenDateInput")?.addEventListener("input", (e) => {
+          state.bogenDate = e.target.value || todayIso();
+          renderPreview();
+        });
+
+        document.getElementById("bogenSignInput")?.addEventListener("input", (e) => {
+          state.teacherSign = e.target.value || "";
+          renderPreview();
+        });
+
+        document.getElementById("bogenBlocksSwitch")?.addEventListener("change", (e) => {
+          state.bogenWithBlocks = Boolean(e.target.checked);
+          renderPreview();
+        });
+
+        document.getElementById("btnPrint")?.addEventListener("click", () => {
+          state.view = "bogen";
+          renderPreview();
+          window.setTimeout(() => window.print(), 50);
+        });
+
+        document.getElementById("btnShuffle")?.addEventListener("click", () => {
+          const fState = formatState(activeFormat());
+          BLOCKS.forEach((b) => {
+            if (fState.blocks[b.key]) {
+              fState.blocks[b.key].variant = (Number(fState.blocks[b.key].variant || 0) + 1) % 3;
+              fState.blocks[b.key].edited = false;
+            }
+          });
+          if (state.gradeCode === "1+") state.plusOneIdx = (state.plusOneIdx + 1) % 3;
+          renderGradeAndTone();
+          renderBlocks();
+          renderPreview();
+          notify("Formulierungen variiert.");
+        });
+
+        document.getElementById("btnReset")?.addEventListener("click", () => {
+          const fmt = activeFormat();
+          state.perFormat[fmt.id] = makeFormatState(fmt);
+          state.toneId = "ausgewogen";
+          state.spice = "spuerbar";
+          state.gradeCode = "2-";
+          state.scale = "auto";
+          state.criteriaInFlow = true;
+          state.stepsEnabled = false;
+          state.bogenDate = todayIso();
+          state.teacherSign = "";
+          state.bogenWithBlocks = false;
+          renderAll();
+          notify("Zurückgesetzt.");
+        });
+
+        document.getElementById("btnCopyFlow")?.addEventListener("click", (e) => {
+          copyOut(buildFlow(), "Fließtext kopiert.", e.currentTarget);
+        });
+
+        document.getElementById("btnCopyBlocks")?.addEventListener("click", (e) => {
+          copyOut(buildBlocksSummary(), "Bausteine kopiert.", e.currentTarget);
+        });
+
+        document.getElementById("btnCopyAll")?.addEventListener("click", (e) => {
+          copyOut(`${buildFlow()}\n\n${buildBlocksSummary()}`, "Vollständiges Gutachten kopiert.", e.currentTarget);
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        bind();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
